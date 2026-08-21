@@ -66,6 +66,7 @@ import {
   MapPin,
   Navigation,
   Globe,
+  LogOut,
 } from 'lucide-react';
 
 export const AdminModal: React.FC = () => {
@@ -232,8 +233,25 @@ export const AdminModal: React.FC = () => {
           </button>
 
           <button
+            id="logout-admin-btn"
+            onClick={() => {
+              sessionStorage.removeItem('apex_admin_authenticated');
+              setIsAdminOpen(false);
+              window.location.hash = '';
+            }}
+            className="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-bold transition flex items-center gap-1.5"
+            title="Log out of Admin session"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Logout</span>
+          </button>
+
+          <button
             id="close-admin-cms-btn"
-            onClick={() => setIsAdminOpen(false)}
+            onClick={() => {
+              setIsAdminOpen(false);
+              window.location.hash = '';
+            }}
             className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition"
           >
             <Check className="w-4 h-4 text-emerald-400" />

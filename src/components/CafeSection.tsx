@@ -82,7 +82,7 @@ export const CafeSection: React.FC = () => {
   return (
     <section
       id="cafe"
-      className="relative py-20 sm:py-28 bg-neutral-950 text-white overflow-hidden border-t border-neutral-800"
+      className="relative w-full max-w-full py-20 sm:py-28 bg-neutral-950 text-white overflow-hidden border-t border-neutral-800"
     >
       {/* Background Graphic / Overlay */}
       {config.cafeBgImage && (
@@ -131,16 +131,6 @@ export const CafeSection: React.FC = () => {
             <p className="text-neutral-300">
               Pro & VIP Elite cardholders receive complimentary discounts on all shakes & macro meals at the counter!
             </p>
-            <button
-              onClick={() => {
-                setAdminTab('cafe');
-                setIsAdminOpen(true);
-              }}
-              className="text-[11px] text-neutral-500 hover:text-amber-400 font-bold transition flex items-center gap-1 pt-1"
-            >
-              <span>⚙️ Admin: Edit Menu & Prices</span>
-              <ArrowRight className="w-3 h-3" />
-            </button>
           </div>
         </div>
 
@@ -218,13 +208,14 @@ export const CafeSection: React.FC = () => {
               </span>
             </div>
 
-            <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-5 md:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none">
-              {filteredItems.map((item) => {
-                return (
-                  <div
-                    key={item.id}
-                    className="group bg-neutral-900/90 rounded-3xl border border-neutral-800/90 hover:border-neutral-700 p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 w-[84vw] sm:w-[320px] shrink-0 snap-center md:w-auto md:shrink md:snap-align-none"
-                  >
+            <div className="w-full max-w-full overflow-hidden">
+              <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory overscroll-x-contain touch-pan-x pb-6 md:pb-0 px-1 sm:px-0 scrollbar-none">
+                {filteredItems.map((item) => {
+                  return (
+                    <div
+                      key={item.id}
+                      className="group bg-neutral-900/90 rounded-3xl border border-neutral-800/90 hover:border-neutral-700 p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 w-[80vw] sm:w-[320px] max-w-[340px] shrink-0 snap-start md:w-auto md:max-w-none md:shrink md:snap-align-none"
+                    >
                   <div>
                     {/* Item Image with Badges */}
                     <div className="relative h-48 w-full rounded-2xl overflow-hidden mb-4 bg-neutral-950 border border-neutral-800">
@@ -330,6 +321,7 @@ export const CafeSection: React.FC = () => {
                 </div>
               );
             })}
+              </div>
             </div>
           </>
         ) : (

@@ -47,7 +47,7 @@ export const ContactSection: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="py-24 bg-neutral-950 text-white relative border-b border-neutral-800 overflow-hidden">
+    <section id="contact" className="w-full max-w-full py-24 bg-neutral-950 text-white relative border-b border-neutral-800 overflow-hidden">
       {/* Dynamic Atmospheric Background Image */}
       {config.contactBgImage && (
         <div className="absolute inset-0 pointer-events-none z-0">

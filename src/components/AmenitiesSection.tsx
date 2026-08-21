@@ -31,7 +31,7 @@ export const AmenitiesSection: React.FC = () => {
   const theme = themeStyles[themeColor];
 
   return (
-    <section id="amenities" className="py-24 bg-neutral-900/40 text-white relative border-b border-neutral-800 overflow-hidden">
+    <section id="amenities" className="w-full max-w-full py-24 bg-neutral-900/40 text-white relative border-b border-neutral-800 overflow-hidden">
       {/* Dynamic Atmospheric Background Image */}
       {config.amenitiesBgImage && (
         <div className="absolute inset-0 pointer-events-none z-0">

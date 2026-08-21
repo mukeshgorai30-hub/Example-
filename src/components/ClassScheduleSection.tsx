@@ -76,7 +76,7 @@ export const ClassScheduleSection: React.FC = () => {
   };
 
   return (
-    <section id="schedule" className="py-24 bg-neutral-950 text-white relative border-b border-neutral-800 overflow-hidden">
+    <section id="schedule" className="w-full max-w-full py-24 bg-neutral-950 text-white relative border-b border-neutral-800 overflow-hidden">
       {/* Dynamic Atmospheric Background Image */}
       {config.scheduleBgImage && (
         <div className="absolute inset-0 pointer-events-none z-0">
@@ -122,7 +122,7 @@ export const ClassScheduleSection: React.FC = () => {
         )}
 
         {/* Days of Week Tabs */}
-        <div className="flex overflow-x-auto no-scrollbar gap-2 pb-2 mb-8 justify-start md:justify-center">
+        <div className="flex overflow-x-auto scrollbar-none overscroll-x-contain touch-pan-x gap-2 pb-2 mb-8 justify-start md:justify-center w-full max-w-full">
           {days.map((day) => {
             const countForDay = config.classes.filter((c) => c.dayOfWeek === day).length;
             const isActive = activeDay === day;

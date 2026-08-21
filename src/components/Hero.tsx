@@ -25,7 +25,7 @@ export const Hero: React.FC = () => {
   };
 
   return (
-    <section id="hero" className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-neutral-950 pt-8 pb-20 border-b border-neutral-800">
+    <section id="hero" className="relative w-full max-w-full min-h-[90vh] flex items-center justify-center overflow-hidden bg-neutral-950 pt-8 pb-20 border-b border-neutral-800">
       {/* Background Graphic & Atmospheric Overlay */}
       <div className="absolute inset-0 z-0">
         <img

@@ -18,7 +18,7 @@ export const GallerySection: React.FC = () => {
   });
 
   return (
-    <section id="gallery" className="py-24 bg-neutral-950 text-white relative border-b border-neutral-800 overflow-hidden">
+    <section id="gallery" className="w-full max-w-full py-24 bg-neutral-950 text-white relative border-b border-neutral-800 overflow-hidden">
       {/* Dynamic Atmospheric Background Image */}
       {config.galleryBgImage && (
         <div className="absolute inset-0 pointer-events-none z-0">

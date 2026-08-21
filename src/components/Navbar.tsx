@@ -33,8 +33,6 @@ export const Navbar: React.FC = () => {
     { name: 'Overview', href: '#hero' },
     { name: 'Plans & Pricing', href: '#plans' },
     { name: 'Trainers', href: '#trainers' },
-    { name: 'Class Schedule', href: '#schedule' },
-    { name: 'Facilities', href: '#amenities' },
     { name: 'Fuel Bar & Cafe', href: '#cafe' },
     { name: 'BMI Calculator', href: '#calculator' },
     { name: 'AI Workout Coach', href: '#ai-advisor' },
@@ -51,7 +49,7 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-neutral-950/90 backdrop-blur-md border-b border-neutral-800/80 transition-colors">
+    <header className="sticky top-0 z-40 w-full max-w-full overflow-hidden bg-neutral-950/90 backdrop-blur-md border-b border-neutral-800/80 transition-colors">
       {/* Announcement Bar */}
       {config.showAnnouncement && config.announcementText && !announcementDismissed && (
         <div className="bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-900 border-b border-neutral-800 px-4 py-2 text-xs md:text-sm font-medium text-neutral-200">
@@ -133,17 +131,6 @@ export const Navbar: React.FC = () => {
               <span className="hidden md:inline">Download Receipt</span>
             </button>
 
-            {/* Admin CMS Access Button */}
-            <button
-              id="nav-admin-cms-btn"
-              onClick={() => setIsAdminOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-xs font-bold text-neutral-200 hover:text-white transition shadow-sm"
-              title="Open Admin CMS Panel to customize everything"
-            >
-              <ShieldAlert className="w-4 h-4 text-amber-400" />
-              <span className="hidden sm:inline">Admin CMS</span>
-            </button>
-
             {/* Claim Free Pass CTA */}
             <button
               id="nav-free-pass-btn"
@@ -170,26 +157,16 @@ export const Navbar: React.FC = () => {
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div className="xl:hidden bg-neutral-950 border-b border-neutral-800 px-4 pt-3 pb-6 space-y-2 animate-in fade-in slide-in-from-top-4 duration-200">
-          <div className="grid grid-cols-2 gap-2 pt-2 pb-1">
+          <div className="pt-2 pb-1">
             <button
               id="mobile-trial-pass-btn"
               onClick={() => {
                 setMobileMenuOpen(false);
                 setIsTrialModalOpen(true);
               }}
-              className={`w-full py-2.5 px-3 rounded-lg text-xs font-bold uppercase tracking-wider text-center ${theme.accentBg}`}
+              className={`w-full py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider text-center ${theme.accentBg}`}
             >
-              Claim Free Pass
-            </button>
-            <button
-              id="mobile-admin-cms-btn"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                setIsAdminOpen(true);
-              }}
-              className="w-full py-2.5 px-3 rounded-lg text-xs font-bold uppercase tracking-wider text-center bg-neutral-900 border border-neutral-700 text-amber-400"
-            >
-              ⚙️ Admin Panel
+              Claim Free VIP Pass
             </button>
           </div>
 

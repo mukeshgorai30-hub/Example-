@@ -13,6 +13,7 @@ import {
   ArrowUp,
   ShieldAlert,
   Receipt,
+  Lock,
 } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -30,7 +31,7 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-neutral-950 text-white border-t border-neutral-800 pt-16 pb-12">
+    <footer className="w-full max-w-full overflow-hidden bg-neutral-950 text-white border-t border-neutral-800 pt-16 pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-neutral-800/80">
           {/* Col 1: Brand */}
@@ -58,14 +59,6 @@ export const Footer: React.FC = () => {
                 <Receipt className="w-3.5 h-3.5 text-amber-400" />
                 <span>Download Receipt</span>
               </button>
-              <button
-                id="footer-admin-btn"
-                onClick={() => setIsAdminOpen(true)}
-                className="px-3 py-2 rounded-lg text-xs font-bold bg-neutral-900 border border-neutral-700 text-amber-400 hover:text-white transition flex items-center gap-1"
-              >
-                <ShieldAlert className="w-3.5 h-3.5" />
-                <span>Admin CMS</span>
-              </button>
             </div>
           </div>
 
@@ -92,16 +85,6 @@ export const Footer: React.FC = () => {
               <li>
                 <a href="#trainers" className="hover:text-white transition">
                   Certified Trainers
-                </a>
-              </li>
-              <li>
-                <a href="#schedule" className="hover:text-white transition">
-                  Class Timetable
-                </a>
-              </li>
-              <li>
-                <a href="#amenities" className="hover:text-white transition">
-                  Equipment & Recovery Spa
                 </a>
               </li>
               <li>
@@ -185,8 +168,22 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Strip */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
-          <div>
-            © {new Date().getFullYear()} {config.name}. All Rights Reserved. Fully customizable via Admin CMS.
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span>© {new Date().getFullYear()} {config.name}. All Rights Reserved.</span>
+            
+            {/* Discreet Staff Portal Entry */}
+            <button
+              id="footer-staff-portal-btn"
+              onClick={() => {
+                window.location.hash = '#admin';
+                window.dispatchEvent(new CustomEvent('open_apex_admin_portal'));
+              }}
+              className="inline-flex items-center gap-1 text-[11px] text-neutral-400 hover:text-amber-400 transition cursor-pointer py-0.5 px-1.5 rounded hover:bg-neutral-900 border border-transparent hover:border-neutral-800"
+              title="Staff & Management Portal Access (or press Ctrl+Shift+A)"
+            >
+              <Lock className="w-3 h-3 text-neutral-400" />
+              <span>Staff Login</span>
+            </button>
           </div>
 
           <div className="flex items-center gap-4">

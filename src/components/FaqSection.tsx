@@ -38,7 +38,7 @@ export const FaqSection: React.FC = () => {
   return (
     <section
       id="faq"
-      className="py-24 bg-neutral-900/40 text-white relative border-b border-neutral-800 overflow-hidden"
+      className="w-full max-w-full py-24 bg-neutral-900/40 text-white relative border-b border-neutral-800 overflow-hidden"
     >
       {/* Dynamic Atmospheric Background Image */}
       {config.faqBgImage && (

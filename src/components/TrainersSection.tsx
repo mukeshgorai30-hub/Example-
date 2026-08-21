@@ -28,7 +28,7 @@ export const TrainersSection: React.FC = () => {
   });
 
   return (
-    <section id="trainers" className="py-24 bg-neutral-900/50 text-white relative border-b border-neutral-800 overflow-hidden">
+    <section id="trainers" className="w-full max-w-full py-24 bg-neutral-900/50 text-white relative border-b border-neutral-800 overflow-hidden">
       {/* Dynamic Atmospheric Background Image */}
       {config.trainersBgImage && (
         <div className="absolute inset-0 pointer-events-none z-0">
@@ -86,13 +86,14 @@ export const TrainersSection: React.FC = () => {
         </div>
 
         {/* Trainers: Horizontal Scroll on Mobile, Grid on Desktop */}
-        <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-5 md:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none">
-          {filteredTrainers.map((trainer: Trainer) => (
-            <div
-              key={trainer.id}
-              id={`trainer-card-${trainer.id}`}
-              className="group bg-neutral-900 rounded-2xl border border-neutral-800 hover:border-neutral-700 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-lg w-[84vw] sm:w-[320px] shrink-0 snap-center md:w-auto md:shrink md:snap-align-none"
-            >
+        <div className="w-full max-w-full overflow-hidden">
+          <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8 overflow-x-auto md:overflow-visible snap-x snap-mandatory overscroll-x-contain touch-pan-x pb-6 md:pb-0 px-1 sm:px-0 scrollbar-none">
+            {filteredTrainers.map((trainer: Trainer) => (
+              <div
+                key={trainer.id}
+                id={`trainer-card-${trainer.id}`}
+                className="group bg-neutral-900 rounded-2xl border border-neutral-800 hover:border-neutral-700 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-lg w-[80vw] sm:w-[320px] max-w-[340px] shrink-0 snap-start md:w-auto md:max-w-none md:shrink md:snap-align-none"
+              >
               <div>
                 {/* Trainer Photo & Overlay */}
                 <div className="relative h-72 overflow-hidden bg-neutral-950">
@@ -192,6 +193,7 @@ export const TrainersSection: React.FC = () => {
               </div>
             </div>
           ))}
+          </div>
         </div>
       </div>
     </section>

@@ -99,7 +99,7 @@ export const BmiCalculatorSection: React.FC = () => {
   const categoryInfo = getBmiCategory(bmiResult);
 
   return (
-    <section id="calculator" className="py-24 bg-neutral-900/50 text-white relative border-b border-neutral-800 overflow-hidden">
+    <section id="calculator" className="w-full max-w-full py-24 bg-neutral-900/50 text-white relative border-b border-neutral-800 overflow-hidden">
       {/* Dynamic Atmospheric Background Image */}
       {config.bmiBgImage && (
         <div className="absolute inset-0 pointer-events-none z-0">

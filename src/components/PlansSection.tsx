@@ -26,7 +26,7 @@ export const PlansSection: React.FC = () => {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
 
   return (
-    <section id="plans" className="py-24 bg-neutral-950 text-white relative overflow-hidden border-b border-neutral-800">
+    <section id="plans" className="w-full max-w-full py-24 bg-neutral-950 text-white relative overflow-hidden border-b border-neutral-800">
       {/* Dynamic Atmospheric Background Image */}
       {config.plansBgImage && (
         <div className="absolute inset-0 pointer-events-none z-0">
@@ -109,21 +109,22 @@ export const PlansSection: React.FC = () => {
         </div>
 
         {/* Pricing Cards: Horizontal Scroll on Mobile, Grid on Desktop */}
-        <div className="flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6 lg:gap-8 items-stretch overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-5 md:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none">
-          {config.plans.map((plan: SubscriptionPlan) => {
-            const price = billingCycle === 'yearly' ? plan.priceYearly : plan.priceMonthly;
-            const isHighlighted = plan.popular;
+        <div className="w-full max-w-full overflow-hidden">
+          <div className="flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 items-stretch overflow-x-auto md:overflow-visible snap-x snap-mandatory overscroll-x-contain touch-pan-x pb-6 md:pb-0 px-1 sm:px-0 scrollbar-none">
+            {config.plans.map((plan: SubscriptionPlan) => {
+              const price = billingCycle === 'yearly' ? plan.priceYearly : plan.priceMonthly;
+              const isHighlighted = plan.popular;
 
-            return (
-              <div
-                key={plan.id}
-                id={`plan-card-${plan.id}`}
-                className={`relative flex flex-col justify-between rounded-2xl p-6 sm:p-7 transition-all duration-300 w-[84vw] sm:w-[320px] shrink-0 snap-center md:w-auto md:shrink md:snap-align-none ${
-                  isHighlighted
-                    ? `bg-gradient-to-b from-neutral-900 via-neutral-900 to-neutral-950 border-2 ${theme.accentBorder} ${theme.glowClass} scale-[1.01] md:scale-[1.02] z-20`
-                    : 'bg-neutral-900/60 hover:bg-neutral-900/90 border border-neutral-800 hover:border-neutral-700'
-                }`}
-              >
+              return (
+                <div
+                  key={plan.id}
+                  id={`plan-card-${plan.id}`}
+                  className={`relative flex flex-col justify-between rounded-2xl p-6 sm:p-7 transition-all duration-300 w-[80vw] sm:w-[320px] max-w-[340px] shrink-0 snap-start md:w-auto md:max-w-none md:shrink md:snap-align-none ${
+                    isHighlighted
+                      ? `bg-gradient-to-b from-neutral-900 via-neutral-900 to-neutral-950 border-2 ${theme.accentBorder} ${theme.glowClass} scale-[1.01] md:scale-[1.02] z-20`
+                      : 'bg-neutral-900/60 hover:bg-neutral-900/90 border border-neutral-800 hover:border-neutral-700'
+                  }`}
+                >
                 {/* Popular or Custom Badge */}
                 {plan.badge && (
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
@@ -216,6 +217,7 @@ export const PlansSection: React.FC = () => {
               </div>
             );
           })}
+          </div>
         </div>
 
         {/* Free Pass Banner Strip */}

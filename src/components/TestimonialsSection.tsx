@@ -9,7 +9,7 @@ export const TestimonialsSection: React.FC = () => {
   const theme = themeStyles[themeColor];
 
   return (
-    <section id="testimonials" className="py-24 bg-neutral-900/40 text-white relative border-b border-neutral-800 overflow-hidden">
+    <section id="testimonials" className="w-full max-w-full py-24 bg-neutral-900/40 text-white relative border-b border-neutral-800 overflow-hidden">
       {/* Dynamic Atmospheric Background Image */}
       {config.testimonialsBgImage && (
         <div className="absolute inset-0 pointer-events-none z-0">
@@ -49,56 +49,58 @@ export const TestimonialsSection: React.FC = () => {
         </div>
 
         {/* Testimonials: Horizontal Scroll on Mobile, Grid on Desktop */}
-        <div className="flex md:grid md:grid-cols-3 gap-6 md:gap-8 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-5 md:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none">
-          {config.testimonials.map((test: Testimonial) => (
-            <div
-              key={test.id}
-              id={`testimonial-card-${test.id}`}
-              className="bg-neutral-900 rounded-2xl border border-neutral-800 p-7 flex flex-col justify-between shadow-lg relative w-[84vw] sm:w-[320px] shrink-0 snap-center md:w-auto md:shrink md:snap-align-none"
-            >
-              <Quote className="absolute top-6 right-6 w-8 h-8 text-neutral-800 pointer-events-none" />
+        <div className="w-full max-w-full overflow-hidden">
+          <div className="flex md:grid md:grid-cols-3 gap-4 sm:gap-6 md:gap-8 overflow-x-auto md:overflow-visible snap-x snap-mandatory overscroll-x-contain touch-pan-x pb-6 md:pb-0 px-1 sm:px-0 scrollbar-none">
+            {config.testimonials.map((test: Testimonial) => (
+              <div
+                key={test.id}
+                id={`testimonial-card-${test.id}`}
+                className="bg-neutral-900 rounded-2xl border border-neutral-800 p-6 sm:p-7 flex flex-col justify-between shadow-lg relative w-[80vw] sm:w-[320px] max-w-[340px] shrink-0 snap-start md:w-auto md:max-w-none md:shrink md:snap-align-none"
+              >
+                <Quote className="absolute top-6 right-6 w-8 h-8 text-neutral-800 pointer-events-none" />
 
-              <div>
-                {/* Rating Stars */}
-                <div className="flex items-center gap-1 mb-4">
-                  {[...Array(test.rating)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 text-amber-400 fill-amber-400" />
-                  ))}
-                </div>
-
-                {/* Quote */}
-                <p className="text-sm text-neutral-300 italic leading-relaxed">
-                  "{test.quote}"
-                </p>
-
-                {/* Achievement Badge */}
-                {test.achievement && (
-                  <div className="mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>{test.achievement}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* User Avatar & Name */}
-              <div className="mt-6 pt-5 border-t border-neutral-800/80 flex items-center gap-3">
-                <img
-                  src={test.avatar}
-                  alt={test.name}
-                  className="w-11 h-11 rounded-full object-cover border border-neutral-700"
-                  referrerPolicy="no-referrer"
-                />
                 <div>
-                  <h4 className="text-sm font-extrabold text-white uppercase">
-                    {test.name}
-                  </h4>
-                  <p className="text-xs text-neutral-400 font-medium">
-                    {test.membership}
+                  {/* Rating Stars */}
+                  <div className="flex items-center gap-1 mb-4">
+                    {[...Array(test.rating)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 text-amber-400 fill-amber-400" />
+                    ))}
+                  </div>
+
+                  {/* Quote */}
+                  <p className="text-sm text-neutral-300 italic leading-relaxed">
+                    "{test.quote}"
                   </p>
+
+                  {/* Achievement Badge */}
+                  {test.achievement && (
+                    <div className="mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>{test.achievement}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* User Avatar & Name */}
+                <div className="mt-6 pt-5 border-t border-neutral-800/80 flex items-center gap-3">
+                  <img
+                    src={test.avatar}
+                    alt={test.name}
+                    className="w-11 h-11 rounded-full object-cover border border-neutral-700"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div>
+                    <h4 className="text-sm font-extrabold text-white uppercase">
+                      {test.name}
+                    </h4>
+                    <p className="text-xs text-neutral-400 font-medium">
+                      {test.membership}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>
