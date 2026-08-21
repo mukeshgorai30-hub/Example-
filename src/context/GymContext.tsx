@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import {
   GymConfig,
   SubscriptionPlan,
@@ -14,11 +14,14 @@ import {
   CafeConfig,
 } from '../types';
 import { defaultGymConfig, sampleInitialLeads } from '../data/defaultGymData';
+import { db, doc, onSnapshot, setDoc, getDoc, collection, getDocs, updateDoc, deleteDoc } from '../firebase';
 
 interface GymContextType {
   config: GymConfig;
   leads: MemberLead[];
   themeColor: ThemeColor;
+  isCloudSynced: boolean;
+  cloudSyncStatus: 'synced' | 'saving' | 'offline';
   
   // UI Modals & Navigation
   isAdminOpen: boolean;
@@ -100,12 +103,14 @@ interface GymContextType {
   resetToDefaults: () => void;
   exportConfigJson: () => string;
   importConfigJson: (jsonString: string) => { success: boolean; message?: string };
+  syncToCloudNow: () => Promise<boolean>;
 }
 
 const GymContext = createContext<GymContextType | undefined>(undefined);
 
 const STORAGE_KEY_CONFIG = 'apex_gym_custom_config_v4';
 const STORAGE_KEY_LEADS = 'apex_gym_leads_v4';
+const FIRESTORE_CONFIG_DOC = 'main';
 
 export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [config, setConfigState] = useState<GymConfig>(() => {
@@ -143,6 +148,11 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return sampleInitialLeads;
   });
 
+  const [isCloudSynced, setIsCloudSynced] = useState<boolean>(false);
+  const [cloudSyncStatus, setCloudSyncStatus] = useState<'synced' | 'saving' | 'offline'>('synced');
+  const isInitialCloudLoadDone = useRef<boolean>(false);
+  const isLocalUpdate = useRef<boolean>(false);
+
   // Modal States
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [adminTab, setAdminTab] = useState('overview');
@@ -153,7 +163,82 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isAIModalOpen, setIsAIModalOpen] = useState(false);
   const [isReceiptPortalOpen, setIsReceiptPortalOpen] = useState(false);
 
-  // Real-time synchronization across multiple tabs / windows
+  // 1. Subscribe to Firestore Real-Time Updates (Cross-device Cloud Sync)
+  useEffect(() => {
+    let unsubscribeConfig: (() => void) | null = null;
+    let unsubscribeLeads: (() => void) | null = null;
+
+    try {
+      const configDocRef = doc(db, 'gym_config', FIRESTORE_CONFIG_DOC);
+      
+      unsubscribeConfig = onSnapshot(
+        configDocRef,
+        (snapshot) => {
+          if (snapshot.exists()) {
+            const cloudData = snapshot.data() as Partial<GymConfig>;
+            if (cloudData && !isLocalUpdate.current) {
+              setConfigState((prev) => ({
+                ...prev,
+                ...cloudData,
+                cafe: {
+                  ...prev.cafe,
+                  ...(cloudData.cafe || {}),
+                  items: cloudData.cafe?.items && cloudData.cafe.items.length > 0
+                    ? cloudData.cafe.items
+                    : prev.cafe?.items || defaultGymConfig.cafe.items,
+                },
+              }));
+              setIsCloudSynced(true);
+              setCloudSyncStatus('synced');
+            }
+          } else {
+            // First time bootstrap: Push initial config to cloud
+            setDoc(configDocRef, { ...config, updatedAt: new Date().toISOString() }, { merge: true })
+              .then(() => {
+                setIsCloudSynced(true);
+                setCloudSyncStatus('synced');
+              })
+              .catch((err) => console.warn('Bootstrap Firestore config notice:', err));
+          }
+          isInitialCloudLoadDone.current = true;
+          isLocalUpdate.current = false;
+        },
+        (error) => {
+          console.warn('Firestore real-time subscription error:', error);
+          setCloudSyncStatus('offline');
+        }
+      );
+
+      // Listen for leads collection in Firestore
+      const leadsCollectionRef = collection(db, 'leads');
+      unsubscribeLeads = onSnapshot(
+        leadsCollectionRef,
+        (snapshot) => {
+          if (!snapshot.empty) {
+            const cloudLeads: MemberLead[] = [];
+            snapshot.forEach((docItem) => {
+              cloudLeads.push({ id: docItem.id, ...(docItem.data() as any) });
+            });
+            cloudLeads.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+            setLeads(cloudLeads);
+          }
+        },
+        (err) => {
+          console.warn('Firestore leads subscription note:', err);
+        }
+      );
+    } catch (err) {
+      console.warn('Failed to setup Firestore listener:', err);
+      setCloudSyncStatus('offline');
+    }
+
+    return () => {
+      if (unsubscribeConfig) unsubscribeConfig();
+      if (unsubscribeLeads) unsubscribeLeads();
+    };
+  }, []);
+
+  // 2. Broadcast Channel for instant same-browser multi-tab sync
   useEffect(() => {
     let broadcastChannel: BroadcastChannel | null = null;
     try {
@@ -168,7 +253,7 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         };
       }
     } catch (e) {
-      console.warn('BroadcastChannel not supported or error:', e);
+      console.warn('BroadcastChannel not supported:', e);
     }
 
     const handleStorageChange = (e: StorageEvent) => {
@@ -199,7 +284,7 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, []);
 
-  // Save config to localStorage whenever it changes & broadcast to other tabs
+  // 3. Save config to local storage AND write to Firestore whenever config changes
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(config));
@@ -211,9 +296,30 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch (err) {
       console.error('Error saving config to localStorage:', err);
     }
+
+    // Debounced write to Firestore
+    if (isInitialCloudLoadDone.current) {
+      isLocalUpdate.current = true;
+      setCloudSyncStatus('saving');
+      const timer = setTimeout(async () => {
+        try {
+          const configDocRef = doc(db, 'gym_config', FIRESTORE_CONFIG_DOC);
+          await setDoc(configDocRef, { ...config, updatedAt: new Date().toISOString() }, { merge: true });
+          setIsCloudSynced(true);
+          setCloudSyncStatus('synced');
+        } catch (error) {
+          console.warn('Could not sync config to Firestore cloud:', error);
+          setCloudSyncStatus('offline');
+        } finally {
+          isLocalUpdate.current = false;
+        }
+      }, 400);
+
+      return () => clearTimeout(timer);
+    }
   }, [config]);
 
-  // Save leads to localStorage whenever it changes & broadcast to other tabs
+  // 4. Save leads to local storage
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY_LEADS, JSON.stringify(leads));
@@ -226,6 +332,21 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       console.error('Error saving leads to localStorage:', err);
     }
   }, [leads]);
+
+  const syncToCloudNow = async (): Promise<boolean> => {
+    try {
+      setCloudSyncStatus('saving');
+      const configDocRef = doc(db, 'gym_config', FIRESTORE_CONFIG_DOC);
+      await setDoc(configDocRef, { ...config, updatedAt: new Date().toISOString() }, { merge: true });
+      setIsCloudSynced(true);
+      setCloudSyncStatus('synced');
+      return true;
+    } catch (e) {
+      console.error('Manual cloud sync failed:', e);
+      setCloudSyncStatus('offline');
+      return false;
+    }
+  };
 
   const updateConfig = (updater: Partial<GymConfig> | ((prev: GymConfig) => GymConfig)) => {
     if (typeof updater === 'function') {
@@ -464,15 +585,36 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       createdAt: new Date().toISOString(),
     };
     setLeads((prev) => [newLead, ...prev]);
+
+    // Persist to Firestore
+    try {
+      const leadDocRef = doc(db, 'leads', newId);
+      setDoc(leadDocRef, newLead).catch((err) => console.warn('Could not write lead to Firestore:', err));
+    } catch (e) {
+      console.warn('Lead Firestore write exception:', e);
+    }
+
     return newId;
   };
 
   const updateLeadStatus = (id: string, status: MemberLead['status']) => {
     setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, status } : l)));
+    try {
+      const leadDocRef = doc(db, 'leads', id);
+      updateDoc(leadDocRef, { status }).catch((err) => console.warn('Could not update lead in Firestore:', err));
+    } catch (e) {
+      console.warn('Lead Firestore update exception:', e);
+    }
   };
 
   const deleteLead = (id: string) => {
     setLeads((prev) => prev.filter((l) => l.id !== id));
+    try {
+      const leadDocRef = doc(db, 'leads', id);
+      deleteDoc(leadDocRef).catch((err) => console.warn('Could not delete lead from Firestore:', err));
+    } catch (e) {
+      console.warn('Lead Firestore delete exception:', e);
+    }
   };
 
   const clearAllLeads = () => {
@@ -563,6 +705,9 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         resetToDefaults,
         exportConfigJson,
         importConfigJson,
+        isCloudSynced,
+        cloudSyncStatus,
+        syncToCloudNow,
       }}
     >
       {children}

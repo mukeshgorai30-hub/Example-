@@ -103,7 +103,12 @@ export const AdminModal: React.FC = () => {
     resetToDefaults,
     exportConfigJson,
     importConfigJson,
+    isCloudSynced,
+    cloudSyncStatus,
+    syncToCloudNow,
   } = useGym();
+
+  const [isManualSyncing, setIsManualSyncing] = useState(false);
 
   const theme = themeStyles[themeColor];
   const [saveBanner, setSaveBanner] = useState<string | null>(null);
@@ -221,6 +226,37 @@ export const AdminModal: React.FC = () => {
                 title={`Switch to ${themeStyles[c].name}`}
               />
             ))}
+          </div>
+
+          {/* Cloud Sync Status Indicator */}
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-900 border border-neutral-800 text-xs">
+            <span
+              className={`w-2 h-2 rounded-full ${
+                cloudSyncStatus === 'saving'
+                  ? 'bg-amber-400 animate-ping'
+                  : cloudSyncStatus === 'synced'
+                  ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]'
+                  : 'bg-neutral-500'
+              }`}
+            />
+            <span className="hidden sm:inline font-bold text-[11px] text-neutral-300">
+              {cloudSyncStatus === 'saving' ? 'Syncing...' : cloudSyncStatus === 'synced' ? 'Live Cloud Synced' : 'Offline'}
+            </span>
+            <button
+              onClick={async () => {
+                setIsManualSyncing(true);
+                const success = await syncToCloudNow();
+                setIsManualSyncing(false);
+                if (success) {
+                  triggerSaveNotification('Live Cloud Synced! Mobile & Web updated instantly.');
+                }
+              }}
+              disabled={isManualSyncing}
+              className="ml-1 p-1 hover:bg-neutral-800 rounded text-neutral-400 hover:text-white transition"
+              title="Force Sync to Cloud (Updates all mobile & web visitors worldwide immediately)"
+            >
+              <RefreshCw className={`w-3 h-3 ${isManualSyncing || cloudSyncStatus === 'saving' ? 'animate-spin text-amber-400' : ''}`} />
+            </button>
           </div>
 
           <button
@@ -3413,6 +3449,43 @@ export const AdminModal: React.FC = () => {
                   {importStatus}
                 </div>
               )}
+
+              {/* Cloud Sync Status Banner */}
+              <div className="bg-gradient-to-r from-neutral-900 via-neutral-900 to-neutral-950 border border-emerald-500/40 rounded-2xl p-6 space-y-3 shadow-lg">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                      <Globe className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-base font-black uppercase text-white flex items-center gap-2">
+                        <span>Live Cloud Database (Firestore)</span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-extrabold border border-emerald-500/30">
+                          {cloudSyncStatus === 'synced' ? 'ACTIVE & CONNECTED' : cloudSyncStatus === 'saving' ? 'SYNCING...' : 'OFFLINE CACHE'}
+                        </span>
+                      </h4>
+                      <p className="text-xs text-neutral-400">
+                        Any changes made here sync automatically to Firestore and update all mobile phones, computers, and Netlify visitors in real-time.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={async () => {
+                      setIsManualSyncing(true);
+                      const success = await syncToCloudNow();
+                      setIsManualSyncing(false);
+                      if (success) {
+                        triggerSaveNotification('Cloud sync complete! All devices updated.');
+                      }
+                    }}
+                    disabled={isManualSyncing}
+                    className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-black uppercase tracking-wider flex items-center gap-2 transition shadow-md"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isManualSyncing ? 'animate-spin' : ''}`} />
+                    <span>Push to Cloud Now</span>
+                  </button>
+                </div>
+              </div>
 
               {/* Export & Import Cards */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
