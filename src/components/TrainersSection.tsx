@@ -63,7 +63,7 @@ export const TrainersSection: React.FC = () => {
                 key={spec}
                 id={`trainer-filter-${spec.toLowerCase()}`}
                 onClick={() => setSelectedSpecialty(spec)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+                className={`px-4 py-2 rounded-full text-xs font-bold transition-all min-h-[40px] touch-manipulation active:scale-95 flex items-center justify-center ${
                   selectedSpecialty === spec
                     ? `${theme.accentBg} shadow-md`
                     : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-300 border border-neutral-800'
@@ -85,14 +85,15 @@ export const TrainersSection: React.FC = () => {
           </span>
         </div>
 
-        {/* Trainers: Horizontal Scroll on Mobile, Grid on Desktop */}
+        {/* Trainers: Smooth Horizontal Scroll on Mobile, Grid on Desktop */}
         <div className="w-full max-w-full overflow-hidden">
-          <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8 overflow-x-auto md:overflow-visible snap-x snap-mandatory overscroll-x-contain touch-pan-x pb-6 md:pb-0 px-1 sm:px-0 scrollbar-none">
+          <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8 overflow-x-auto md:overflow-visible scroll-smooth snap-x snap-mandatory scroll-px-4 sm:scroll-px-6 md:scroll-px-0 pb-6 md:pb-0 px-4 sm:px-6 md:px-0 scrollbar-none touch-auto">
             {filteredTrainers.map((trainer: Trainer) => (
               <div
                 key={trainer.id}
                 id={`trainer-card-${trainer.id}`}
-                className="group bg-neutral-900 rounded-2xl border border-neutral-800 hover:border-neutral-700 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-lg w-[80vw] sm:w-[320px] max-w-[340px] shrink-0 snap-start md:w-auto md:max-w-none md:shrink md:snap-align-none"
+                onClick={() => setSelectedTrainerForModal(trainer)}
+                className="group bg-neutral-900 rounded-2xl border border-neutral-800 hover:border-neutral-700 overflow-hidden flex flex-col justify-between transition-all duration-200 cursor-pointer active:scale-[0.99] touch-manipulation select-none shadow-lg w-[82vw] sm:w-[320px] max-w-[340px] shrink-0 snap-center md:snap-align-none md:w-auto md:max-w-none md:shrink"
               >
               <div>
                 {/* Trainer Photo & Overlay */}
@@ -134,7 +135,8 @@ export const TrainersSection: React.FC = () => {
                         href={`https://instagram.com/${trainer.instagram.replace('@', '')}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-neutral-400 hover:text-white p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 transition"
+                        onClick={(e) => e.stopPropagation()}
+                        className="text-neutral-400 hover:text-white p-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 transition touch-manipulation min-w-[36px] min-h-[36px] flex items-center justify-center"
                         title={`Instagram: ${trainer.instagram}`}
                       >
                         <Instagram className="w-4 h-4" />
@@ -184,8 +186,11 @@ export const TrainersSection: React.FC = () => {
               <div className="p-6 pt-0">
                 <button
                   id={`book-trainer-${trainer.id}-btn`}
-                  onClick={() => setSelectedTrainerForModal(trainer)}
-                  className={`w-full py-3 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${theme.accentBg}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedTrainerForModal(trainer);
+                  }}
+                  className={`w-full py-3.5 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 min-h-[48px] touch-manipulation active:scale-[0.98] ${theme.accentBg}`}
                 >
                   <Calendar className="w-4 h-4" />
                   <span>Book Consultation & Assessment</span>

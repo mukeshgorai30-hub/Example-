@@ -209,12 +209,12 @@ export const CafeSection: React.FC = () => {
             </div>
 
             <div className="w-full max-w-full overflow-hidden">
-              <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory overscroll-x-contain touch-pan-x pb-6 md:pb-0 px-1 sm:px-0 scrollbar-none">
+              <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto md:overflow-visible scroll-smooth snap-x snap-mandatory scroll-px-4 sm:scroll-px-6 md:scroll-px-0 pb-6 md:pb-0 px-4 sm:px-6 md:px-0 scrollbar-none touch-auto">
                 {filteredItems.map((item) => {
                   return (
                     <div
                       key={item.id}
-                      className="group bg-neutral-900/90 rounded-3xl border border-neutral-800/90 hover:border-neutral-700 p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 w-[80vw] sm:w-[320px] max-w-[340px] shrink-0 snap-start md:w-auto md:max-w-none md:shrink md:snap-align-none"
+                      className="group bg-neutral-900/90 rounded-3xl border border-neutral-800/90 hover:border-neutral-700 p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 w-[82vw] sm:w-[320px] max-w-[340px] shrink-0 snap-center md:snap-align-none md:w-auto md:max-w-none md:shrink"
                     >
                   <div>
                     {/* Item Image with Badges */}

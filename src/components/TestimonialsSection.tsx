@@ -50,12 +50,12 @@ export const TestimonialsSection: React.FC = () => {
 
         {/* Testimonials: Horizontal Scroll on Mobile, Grid on Desktop */}
         <div className="w-full max-w-full overflow-hidden">
-          <div className="flex md:grid md:grid-cols-3 gap-4 sm:gap-6 md:gap-8 overflow-x-auto md:overflow-visible snap-x snap-mandatory overscroll-x-contain touch-pan-x pb-6 md:pb-0 px-1 sm:px-0 scrollbar-none">
+          <div className="flex md:grid md:grid-cols-3 gap-4 sm:gap-6 md:gap-8 overflow-x-auto md:overflow-visible scroll-smooth snap-x snap-mandatory scroll-px-4 sm:scroll-px-6 md:scroll-px-0 pb-6 md:pb-0 px-4 sm:px-6 md:px-0 scrollbar-none touch-auto">
             {config.testimonials.map((test: Testimonial) => (
               <div
                 key={test.id}
                 id={`testimonial-card-${test.id}`}
-                className="bg-neutral-900 rounded-2xl border border-neutral-800 p-6 sm:p-7 flex flex-col justify-between shadow-lg relative w-[80vw] sm:w-[320px] max-w-[340px] shrink-0 snap-start md:w-auto md:max-w-none md:shrink md:snap-align-none"
+                className="bg-neutral-900 rounded-2xl border border-neutral-800 p-6 sm:p-7 flex flex-col justify-between shadow-lg relative w-[82vw] sm:w-[320px] max-w-[340px] shrink-0 snap-center md:snap-align-none md:w-auto md:max-w-none md:shrink"
               >
                 <Quote className="absolute top-6 right-6 w-8 h-8 text-neutral-800 pointer-events-none" />
 

@@ -122,7 +122,7 @@ export const ClassScheduleSection: React.FC = () => {
         )}
 
         {/* Days of Week Tabs */}
-        <div className="flex overflow-x-auto scrollbar-none overscroll-x-contain touch-pan-x gap-2 pb-2 mb-8 justify-start md:justify-center w-full max-w-full">
+        <div className="flex overflow-x-auto scrollbar-none gap-2 pb-2 mb-8 justify-start md:justify-center w-full max-w-full touch-auto">
           {days.map((day) => {
             const countForDay = config.classes.filter((c) => c.dayOfWeek === day).length;
             const isActive = activeDay === day;
@@ -132,7 +132,7 @@ export const ClassScheduleSection: React.FC = () => {
                 key={day}
                 id={`schedule-tab-${day.toLowerCase()}`}
                 onClick={() => setActiveDay(day)}
-                className={`px-5 py-3 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider whitespace-nowrap transition-all flex items-center gap-2 ${
+                className={`px-5 py-3 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider whitespace-nowrap transition-all min-h-[44px] touch-manipulation active:scale-95 flex items-center gap-2 ${
                   isActive
                     ? `${theme.accentBg} shadow-lg scale-105`
                     : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-300 border border-neutral-800'

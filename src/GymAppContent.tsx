@@ -139,20 +139,6 @@ export const GymAppContent: React.FC = () => {
   // Public Member Website (Clean, zero public admin buttons/clutter)
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-neutral-950 text-neutral-100 selection:bg-amber-400 selection:text-black font-sans antialiased">
-      {/* Top Announcement Bar */}
-      {config.showAnnouncement && config.announcementText && (
-        <div className="bg-neutral-900 border-b border-neutral-800 text-xs py-2 px-4 text-center font-medium text-neutral-300 flex items-center justify-center gap-2">
-          <span className={`inline-block w-2 h-2 rounded-full ${theme.accentDot} animate-pulse`} />
-          <span>{config.announcementText}</span>
-          <button
-            onClick={() => setIsTrialModalOpen(true)}
-            className={`text-xs font-bold underline ml-2 hover:opacity-80 ${theme.accentText}`}
-          >
-            Claim Free Pass →
-          </button>
-        </div>
-      )}
-
       {/* Main Navigation Bar */}
       <Navbar />
 
@@ -190,11 +176,11 @@ export const GymAppContent: React.FC = () => {
       <Footer />
 
       {/* Floating Action Button for Customer Features (AI Coach & VIP Pass) */}
-      <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2.5">
+      <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2.5 pointer-events-none">
         <button
           id="floating-ai-coach-btn"
           onClick={() => setIsAIModalOpen(true)}
-          className="p-3.5 rounded-full bg-neutral-900 border border-neutral-700 text-white shadow-xl hover:scale-105 transition-all flex items-center gap-2 group"
+          className="pointer-events-auto p-3.5 rounded-full bg-neutral-900 border border-neutral-700 text-white shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center gap-2 group touch-manipulation"
           title="Ask AI Fitness Coach"
         >
           <Sparkles className={`w-5 h-5 ${theme.accentText}`} />
@@ -206,7 +192,7 @@ export const GymAppContent: React.FC = () => {
         <button
           id="floating-free-pass-btn"
           onClick={() => setIsTrialModalOpen(true)}
-          className={`p-3.5 rounded-full shadow-2xl hover:scale-105 transition-all flex items-center gap-2 ${theme.accentBg}`}
+          className={`pointer-events-auto p-3.5 rounded-full shadow-2xl hover:scale-105 active:scale-95 transition-all flex items-center gap-2 ${theme.accentBg} touch-manipulation`}
           title="Claim Free 1-Day Pass"
         >
           <Flame className="w-5 h-5" />

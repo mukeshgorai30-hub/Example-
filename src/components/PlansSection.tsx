@@ -62,7 +62,7 @@ export const PlansSection: React.FC = () => {
             <button
               id="billing-monthly-btn"
               onClick={() => setBillingCycle('monthly')}
-              className={`px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+              className={`px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all min-h-[44px] touch-manipulation active:scale-95 ${
                 billingCycle === 'monthly'
                   ? `${theme.accentBg} shadow-md`
                   : 'text-neutral-400 hover:text-white'
@@ -73,7 +73,7 @@ export const PlansSection: React.FC = () => {
             <button
               id="billing-yearly-btn"
               onClick={() => setBillingCycle('yearly')}
-              className={`px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 ${
+              className={`px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all min-h-[44px] touch-manipulation active:scale-95 flex items-center gap-1.5 ${
                 billingCycle === 'yearly'
                   ? `${theme.accentBg} shadow-md`
                   : 'text-neutral-400 hover:text-white'
@@ -108,9 +108,9 @@ export const PlansSection: React.FC = () => {
           </span>
         </div>
 
-        {/* Pricing Cards: Horizontal Scroll on Mobile, Grid on Desktop */}
+        {/* Pricing Cards: Smooth Horizontal Scroll on Mobile, Grid on Desktop */}
         <div className="w-full max-w-full overflow-hidden">
-          <div className="flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 items-stretch overflow-x-auto md:overflow-visible snap-x snap-mandatory overscroll-x-contain touch-pan-x pb-6 md:pb-0 px-1 sm:px-0 scrollbar-none">
+          <div className="flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 items-stretch overflow-x-auto md:overflow-visible scroll-smooth snap-x snap-mandatory scroll-px-4 sm:scroll-px-6 md:scroll-px-0 pb-6 md:pb-0 px-4 sm:px-6 md:px-0 scrollbar-none touch-auto">
             {config.plans.map((plan: SubscriptionPlan) => {
               const price = billingCycle === 'yearly' ? plan.priceYearly : plan.priceMonthly;
               const isHighlighted = plan.popular;
@@ -119,7 +119,8 @@ export const PlansSection: React.FC = () => {
                 <div
                   key={plan.id}
                   id={`plan-card-${plan.id}`}
-                  className={`relative flex flex-col justify-between rounded-2xl p-6 sm:p-7 transition-all duration-300 w-[80vw] sm:w-[320px] max-w-[340px] shrink-0 snap-start md:w-auto md:max-w-none md:shrink md:snap-align-none ${
+                  onClick={() => setSelectedPlanForModal(plan)}
+                  className={`relative flex flex-col justify-between rounded-2xl p-6 sm:p-7 transition-all duration-200 cursor-pointer active:scale-[0.99] touch-manipulation select-none w-[82vw] sm:w-[320px] max-w-[340px] shrink-0 snap-center md:snap-align-none md:w-auto md:max-w-none md:shrink ${
                     isHighlighted
                       ? `bg-gradient-to-b from-neutral-900 via-neutral-900 to-neutral-950 border-2 ${theme.accentBorder} ${theme.glowClass} scale-[1.01] md:scale-[1.02] z-20`
                       : 'bg-neutral-900/60 hover:bg-neutral-900/90 border border-neutral-800 hover:border-neutral-700'
@@ -203,8 +204,11 @@ export const PlansSection: React.FC = () => {
                 <div className="mt-8 pt-4">
                   <button
                     id={`select-plan-${plan.id}-btn`}
-                    onClick={() => setSelectedPlanForModal(plan)}
-                    className={`w-full py-3.5 px-4 rounded-xl text-sm font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedPlanForModal(plan);
+                    }}
+                    className={`w-full py-4 px-4 rounded-xl text-sm font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 min-h-[48px] touch-manipulation active:scale-[0.98] ${
                       isHighlighted
                         ? `${theme.accentBg} shadow-lg hover:brightness-110`
                         : 'bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-700'
