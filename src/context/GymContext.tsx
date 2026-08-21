@@ -153,19 +153,75 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isAIModalOpen, setIsAIModalOpen] = useState(false);
   const [isReceiptPortalOpen, setIsReceiptPortalOpen] = useState(false);
 
-  // Save config to localStorage whenever it changes
+  // Real-time synchronization across multiple tabs / windows
+  useEffect(() => {
+    let broadcastChannel: BroadcastChannel | null = null;
+    try {
+      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+        broadcastChannel = new BroadcastChannel('apex_gym_sync_channel');
+        broadcastChannel.onmessage = (event) => {
+          if (event.data?.type === 'SYNC_CONFIG' && event.data.payload) {
+            setConfigState(event.data.payload);
+          } else if (event.data?.type === 'SYNC_LEADS' && event.data.payload) {
+            setLeads(event.data.payload);
+          }
+        };
+      }
+    } catch (e) {
+      console.warn('BroadcastChannel not supported or error:', e);
+    }
+
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY_CONFIG && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          setConfigState(parsed);
+        } catch (err) {
+          console.error('Error parsing synced config from storage event:', err);
+        }
+      } else if (e.key === STORAGE_KEY_LEADS && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          setLeads(parsed);
+        } catch (err) {
+          console.error('Error parsing synced leads from storage event:', err);
+        }
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      if (broadcastChannel) {
+        broadcastChannel.close();
+      }
+    };
+  }, []);
+
+  // Save config to localStorage whenever it changes & broadcast to other tabs
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(config));
+      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+        const bc = new BroadcastChannel('apex_gym_sync_channel');
+        bc.postMessage({ type: 'SYNC_CONFIG', payload: config });
+        bc.close();
+      }
     } catch (err) {
       console.error('Error saving config to localStorage:', err);
     }
   }, [config]);
 
-  // Save leads to localStorage whenever it changes
+  // Save leads to localStorage whenever it changes & broadcast to other tabs
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY_LEADS, JSON.stringify(leads));
+      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+        const bc = new BroadcastChannel('apex_gym_sync_channel');
+        bc.postMessage({ type: 'SYNC_LEADS', payload: leads });
+        bc.close();
+      }
     } catch (err) {
       console.error('Error saving leads to localStorage:', err);
     }
