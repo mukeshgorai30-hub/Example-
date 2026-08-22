@@ -71,7 +71,7 @@ export const AiCoachModal: React.FC = () => {
             </div>
             <div>
               <h3 className="text-lg font-black uppercase text-white">
-                Apex AI Fitness Consultant
+                Absolute AI Fitness Consultant
               </h3>
               <p className="text-xs text-neutral-400">
                 Instant advice on splits, diet targets, and membership recommendations

@@ -31,7 +31,9 @@ export const AmenitiesSection: React.FC = () => {
   const theme = themeStyles[themeColor];
 
   return (
-    <section id="amenities" className="w-full max-w-full py-24 bg-neutral-900/40 text-white relative border-b border-neutral-800 overflow-hidden">
+    <section id="about" className="w-full max-w-full py-24 bg-neutral-900/40 text-white relative border-b border-neutral-800 overflow-hidden">
+      {/* Anchor for backward compatibility */}
+      <div id="amenities" className="absolute -top-20" />
       {/* Dynamic Atmospheric Background Image */}
       {config.amenitiesBgImage && (
         <div className="absolute inset-0 pointer-events-none z-0">
@@ -56,7 +58,7 @@ export const AmenitiesSection: React.FC = () => {
             Engineered For Peak Performance
           </h2>
           <p className="mt-4 text-base sm:text-lg text-neutral-400">
-            From precision Olympic lifting platforms to medical-grade contrast recovery and nutrition bars, every inch of Apex Elite is built without compromise.
+            From precision Olympic lifting platforms to medical-grade contrast recovery and nutrition bars, every inch of {config.name || 'Absolute Gym'} is built without compromise.
           </p>
         </div>
 

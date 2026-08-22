@@ -44,17 +44,43 @@ export interface GymStats {
   satisfactionLabel?: string;
 }
 
+export type PackageDuration =
+  | '1 Day'
+  | '3 Days'
+  | '7 Days'
+  | '15 Days'
+  | '1 Month'
+  | '2 Months'
+  | '3 Months'
+  | '6 Months'
+  | '1 Year'
+  | '2 Years';
+
 export interface SubscriptionPlan {
   id: string;
   name: string;
   tagline: string;
+  duration?: PackageDuration | string;
   priceMonthly: number;
-  priceYearly: number; // billed annually per month or annual total
+  priceYearly?: number; // billed annually per month or annual total
   popular?: boolean;
   badge?: string;
   features: string[];
   notIncluded?: string[];
   ctaText: string;
+}
+
+export interface SpaServiceItem {
+  id: string;
+  name: string;
+  category: 'Massage' | 'Steam & Sauna' | 'Recovery Combo' | 'Express Therapy';
+  duration: string; // e.g. "60 Min", "45 Min", "90 Min"
+  description: string;
+  memberPrice: number;
+  nonMemberPrice: number;
+  benefits?: string[];
+  popular?: boolean;
+  badge?: string;
 }
 
 export interface Trainer {
@@ -72,7 +98,16 @@ export interface Trainer {
   availableForBooking: boolean;
 }
 
-export type ClassCategory = 'Strength' | 'HIIT & Conditioning' | 'Yoga & Mobility' | 'Boxing / MMA' | 'Spin & Cycle' | 'CrossFit' | 'Recovery & Spa';
+export type ClassCategory = 
+  | 'Yoga & Mobility' 
+  | 'Zumba & Dance' 
+  | 'Strength' 
+  | 'HIIT & Conditioning' 
+  | 'Boxing / MMA' 
+  | 'Spin & Cycle' 
+  | 'CrossFit' 
+  | 'Recovery & Spa'
+  | 'Pilates & Aerobics';
 export type ClassIntensity = 'All Levels' | 'Beginner' | 'Intermediate' | 'Advanced' | 'High Intensity' | 'Extreme';
 export type DayOfWeek = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
 
@@ -211,6 +246,7 @@ export interface GymConfig {
   operatingHours: OperatingHours;
   stats: GymStats;
   plans: SubscriptionPlan[];
+  spaServices?: SpaServiceItem[];
   trainers: Trainer[];
   classes: GymClass[];
   amenities: GymAmenity[];

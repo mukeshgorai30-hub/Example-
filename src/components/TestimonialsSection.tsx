@@ -34,7 +34,7 @@ export const TestimonialsSection: React.FC = () => {
             Proven Results & Success Stories
           </h2>
           <p className="mt-4 text-base sm:text-lg text-neutral-400">
-            Hear directly from athletes, professionals, and lifters who transformed their health and physique at Apex Elite.
+            Hear directly from athletes, professionals, and lifters who transformed their health and physique at {config.name || 'Absolute Gym'}.
           </p>
         </div>
 

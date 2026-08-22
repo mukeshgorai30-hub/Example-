@@ -20,7 +20,11 @@ import {
   RefreshCw,
   Sparkles,
   Receipt,
+  FileText,
+  Printer,
+  FileDown,
 } from 'lucide-react';
+import { downloadReceiptAsPDF, downloadReceiptAsText, FormattedReceipt } from '../../utils/receiptGenerator';
 
 type PaymentMethodType = 'qr' | 'upi' | 'card';
 
@@ -75,7 +79,7 @@ export const PlanBookingModal: React.FC = () => {
   } | null>(null);
 
   // Gym UPI Details
-  const gymUpiId = `${config.name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'apexelite'}@okhdfcbank`;
+  const gymUpiId = `${config.name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'absolutegym'}@okhdfcbank`;
 
   // Countdown timer for QR code payment
   useEffect(() => {
@@ -151,7 +155,7 @@ export const PlanBookingModal: React.FC = () => {
     }, 1400);
 
     setTimeout(() => {
-      const generatedMemberId = `APEX-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+      const generatedMemberId = `ABS-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
       const generatedTxnId = `TXN_${Date.now().toString(36).toUpperCase()}_${Math.floor(1000 + Math.random() * 9000)}`;
 
       let paymentLabel = 'QR Code (UPI Scan & Pay)';
@@ -265,7 +269,7 @@ export const PlanBookingModal: React.FC = () => {
                 Payment Successful & Activated
               </span>
               <h3 className="text-2xl sm:text-3xl font-black uppercase text-white mt-2">
-                Welcome to Apex Elite!
+                Welcome to Absolute Gym!
               </h3>
               <p className="text-xs sm:text-sm text-neutral-400 max-w-md mx-auto mt-1">
                 Your <span className="font-bold text-white">{plan.name}</span> subscription is officially active. Show your Digital ID Pass at the front desk for instant entry.
@@ -335,25 +339,101 @@ export const PlanBookingModal: React.FC = () => {
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-              <button
-                onClick={() => {
-                  handleClose();
-                  setIsReceiptPortalOpen(true);
-                }}
-                className={`w-full sm:w-auto px-5 py-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition ${theme.accentBg}`}
-              >
-                <Receipt className="w-4 h-4" />
-                <span>Open Tax Invoice & Self-Download Portal</span>
-              </button>
-              <button
-                onClick={() => window.print()}
-                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 border border-neutral-700 transition"
-              >
-                <Download className="w-4 h-4" />
-                <span>Quick Print / Save</span>
-              </button>
+            {/* DOWNLOAD & ACCESS ACTIONS */}
+            <div className="space-y-3 pt-2">
+              <div className="text-[11px] font-black uppercase tracking-wider text-neutral-400 flex items-center justify-between">
+                <span>Official Payment Receipt & Downloads</span>
+                <span className="text-emerald-400 font-bold text-[10px]">Instant Document Export</span>
+              </div>
+
+              {/* Primary Download Buttons: PDF & TXT */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  id="download-receipt-pdf-btn"
+                  onClick={() => {
+                    const baseAmt = Math.round(receiptData.paidAmount / 1.18);
+                    const taxAmt = receiptData.paidAmount - baseAmt;
+                    const formatted: FormattedReceipt = {
+                      receiptNumber: `INV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+                      date: receiptData.date,
+                      memberName: name || 'Valued Member',
+                      memberEmail: email || '',
+                      memberPhone: phone || '',
+                      memberId: receiptData.memberId,
+                      planName: `${plan.name} (${billingCycle})`,
+                      duration: billingCycle === 'yearly' ? '12 Months (Annual)' : '1 Month (30 Days)',
+                      startDate: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+                      expiryDate: new Date(Date.now() + (billingCycle === 'yearly' ? 365 : 30) * 24 * 60 * 60 * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+                      paymentMethod: receiptData.paymentType,
+                      transactionId: receiptData.txnId,
+                      baseAmount: baseAmt,
+                      taxAmount: taxAmt,
+                      totalAmount: receiptData.paidAmount,
+                    };
+                    downloadReceiptAsPDF(formatted, config);
+                  }}
+                  className={`w-full py-3.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl hover:brightness-110 active:scale-[0.98] transition ${theme.accentBg}`}
+                >
+                  <FileDown className="w-4 h-4" />
+                  <span>Download PDF Receipt</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="download-receipt-txt-btn"
+                  onClick={() => {
+                    const baseAmt = Math.round(receiptData.paidAmount / 1.18);
+                    const taxAmt = receiptData.paidAmount - baseAmt;
+                    const formatted: FormattedReceipt = {
+                      receiptNumber: `INV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+                      date: receiptData.date,
+                      memberName: name || 'Valued Member',
+                      memberEmail: email || '',
+                      memberPhone: phone || '',
+                      memberId: receiptData.memberId,
+                      planName: `${plan.name} (${billingCycle})`,
+                      duration: billingCycle === 'yearly' ? '12 Months' : '1 Month',
+                      startDate: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+                      expiryDate: new Date(Date.now() + (billingCycle === 'yearly' ? 365 : 30) * 24 * 60 * 60 * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+                      paymentMethod: receiptData.paymentType,
+                      transactionId: receiptData.txnId,
+                      baseAmount: baseAmt,
+                      taxAmount: taxAmt,
+                      totalAmount: receiptData.paidAmount,
+                    };
+                    downloadReceiptAsText(formatted, config);
+                  }}
+                  className="w-full py-3.5 px-4 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 border border-neutral-700 active:scale-[0.98] transition shadow-md"
+                >
+                  <FileText className="w-4 h-4 text-amber-400" />
+                  <span>Download Text (.TXT) File</span>
+                </button>
+              </div>
+
+              {/* Secondary Actions: Open Portal / Print / WhatsApp */}
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleClose();
+                    setIsReceiptPortalOpen(true);
+                  }}
+                  className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 border border-neutral-800 transition"
+                >
+                  <Receipt className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Open Invoice & Pass Portal</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 border border-neutral-800 transition"
+                >
+                  <Printer className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Print A4</span>
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -361,20 +441,48 @@ export const PlanBookingModal: React.FC = () => {
         {/* CHECKOUT FORM */}
         {!isProcessing && !submitted && (
           <div>
-            {/* Header */}
-            <div className="mb-5">
-              <div className="flex items-center gap-2 mb-1">
-                <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${theme.accentBadge}`}>
+            {/* Header with Plan Info & Features Breakdown */}
+            <div className="mb-5 space-y-3">
+              <div className="flex items-center gap-2">
+                <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${theme.accentBadge}`}>
                   Official Gym Checkout
                 </span>
-                <span className="text-[11px] text-emerald-400 flex items-center gap-1 font-bold">
-                  <ShieldCheck className="w-3.5 h-3.5" /> 100% Secure Checkout
+                {plan.badge && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-neutral-800 border border-neutral-700 text-[10px] font-bold text-amber-400 uppercase">
+                    {plan.badge}
+                  </span>
+                )}
+                <span className="text-[11px] text-emerald-400 flex items-center gap-1 font-bold ml-auto">
+                  <ShieldCheck className="w-3.5 h-3.5" /> 100% Secure & RBI Compliant
                 </span>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-black uppercase text-white">
-                {plan.name}
-              </h3>
-              <p className="text-xs text-neutral-400 mt-0.5">{plan.tagline}</p>
+              
+              <div>
+                <h3 className="text-2xl sm:text-3xl font-black uppercase text-white tracking-tight">
+                  {plan.name}
+                </h3>
+                <p className="text-xs sm:text-sm text-neutral-300 mt-1 leading-relaxed">{plan.tagline}</p>
+              </div>
+
+              {/* Comprehensive Membership Benefits & Features Bar */}
+              {plan.features && plan.features.length > 0 && (
+                <div className="p-3.5 rounded-2xl bg-neutral-950/80 border border-neutral-800 space-y-2">
+                  <div className="text-[11px] font-black uppercase tracking-wider text-neutral-400 flex items-center justify-between">
+                    <span>Included Membership Privileges</span>
+                    <span className="text-[10px] text-emerald-400 font-bold">{plan.features.length} Perks Active</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                    {plan.features.map((feature, idx) => (
+                      <div key={idx} className="flex items-center gap-2 text-xs text-neutral-200">
+                        <div className={`p-0.5 rounded-full ${theme.accentBg} shrink-0`}>
+                          <Check className="w-3 h-3 text-black stroke-[3]" />
+                        </div>
+                        <span className="truncate">{feature}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Price & Billing Cycle Selector */}
@@ -436,6 +544,7 @@ export const PlanBookingModal: React.FC = () => {
                   <input
                     type="text"
                     required
+                    autoComplete="name"
                     placeholder="e.g. Jessica Martinez"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -451,6 +560,8 @@ export const PlanBookingModal: React.FC = () => {
                     <input
                       type="email"
                       required
+                      autoComplete="email"
+                      spellCheck={false}
                       placeholder="e.g. jessica@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -464,6 +575,7 @@ export const PlanBookingModal: React.FC = () => {
                     <input
                       type="tel"
                       required
+                      autoComplete="tel"
                       placeholder="e.g. +91 98765 43210"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
@@ -841,15 +953,6 @@ export const PlanBookingModal: React.FC = () => {
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
-              </div>
-
-              {/* Assurance Footnote */}
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-neutral-500 pt-1 text-center">
-                <span className="flex items-center gap-1 text-neutral-400">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> 100% RBI & Bank Compliant
-                </span>
-                <span>• 30-Day Money-Back Guarantee</span>
-                <span>• Instant Digital Keycard</span>
               </div>
             </form>
           </div>

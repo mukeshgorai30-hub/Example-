@@ -26,8 +26,10 @@ import {
   RefreshCw,
   Clock,
   IdCard,
+  FileDown,
 } from 'lucide-react';
 import { GymLogo } from '../GymLogo';
+import { downloadReceiptAsPDF, downloadReceiptAsText, FormattedReceipt } from '../../utils/receiptGenerator';
 
 type PortalTab = 'invoice' | 'pass';
 
@@ -131,7 +133,7 @@ export const CustomerReceiptPortalModal: React.FC = () => {
         memberName: isEmail ? query.split('@')[0].toUpperCase() : isDigits ? 'Verified Gym Member' : searchQuery,
         memberEmail: isEmail ? searchQuery : `${query.replace(/[^a-z0-9]/g, '')}@gmail.com`,
         memberPhone: isDigits ? searchQuery : '+91 98765 43210',
-        memberId: `APEX-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
+        memberId: `ABS-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
         planName: config.plans[0]?.name || 'Elite Monthly Plan',
         duration: '1 Month (All Facility Access)',
         startDate: todayStr,
@@ -180,7 +182,7 @@ export const CustomerReceiptPortalModal: React.FC = () => {
       memberName: lead.name,
       memberEmail: lead.email,
       memberPhone: lead.phone,
-      memberId: idMatch ? idMatch[1] : `APEX-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
+      memberId: idMatch ? idMatch[1] : `ABS-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
       planName: lead.planName || config.plans[0]?.name || 'Elite Monthly Plan',
       duration: '1 Month (30 Days)',
       startDate: issueDate,
@@ -208,7 +210,7 @@ export const CustomerReceiptPortalModal: React.FC = () => {
       memberName: 'Jessica Martinez',
       memberEmail: 'jessica.m@example.com',
       memberPhone: '+91 98765 43210',
-      memberId: `APEX-${new Date().getFullYear()}-849201`,
+      memberId: `ABS-${new Date().getFullYear()}-849201`,
       planName: config.plans[0]?.name || 'Elite Monthly Pro',
       duration: '1 Month (All Zones + Spa)',
       startDate: todayStr,
@@ -220,6 +222,50 @@ export const CustomerReceiptPortalModal: React.FC = () => {
       totalAmount: total,
       status: 'Active (Paid)',
     });
+  };
+
+  const handleDownloadPdf = () => {
+    if (!activeReceipt) return;
+    const formatted: FormattedReceipt = {
+      receiptNumber: activeReceipt.receiptNumber,
+      date: activeReceipt.date,
+      memberName: activeReceipt.memberName,
+      memberEmail: activeReceipt.memberEmail,
+      memberPhone: activeReceipt.memberPhone,
+      memberId: activeReceipt.memberId,
+      planName: activeReceipt.planName,
+      duration: activeReceipt.duration,
+      startDate: activeReceipt.startDate,
+      expiryDate: activeReceipt.expiryDate,
+      paymentMethod: activeReceipt.paymentMethod,
+      transactionId: activeReceipt.transactionId,
+      baseAmount: activeReceipt.baseAmount,
+      taxAmount: activeReceipt.taxAmount,
+      totalAmount: activeReceipt.totalAmount,
+    };
+    downloadReceiptAsPDF(formatted, config);
+  };
+
+  const handleDownloadTxt = () => {
+    if (!activeReceipt) return;
+    const formatted: FormattedReceipt = {
+      receiptNumber: activeReceipt.receiptNumber,
+      date: activeReceipt.date,
+      memberName: activeReceipt.memberName,
+      memberEmail: activeReceipt.memberEmail,
+      memberPhone: activeReceipt.memberPhone,
+      memberId: activeReceipt.memberId,
+      planName: activeReceipt.planName,
+      duration: activeReceipt.duration,
+      startDate: activeReceipt.startDate,
+      expiryDate: activeReceipt.expiryDate,
+      paymentMethod: activeReceipt.paymentMethod,
+      transactionId: activeReceipt.transactionId,
+      baseAmount: activeReceipt.baseAmount,
+      taxAmount: activeReceipt.taxAmount,
+      totalAmount: activeReceipt.totalAmount,
+    };
+    downloadReceiptAsText(formatted, config);
   };
 
   const handlePrintOrPdf = () => {
@@ -376,8 +422,30 @@ export const CustomerReceiptPortalModal: React.FC = () => {
                 </button>
               </div>
 
-              {/* Action Buttons: Print PDF & WhatsApp */}
-              <div className="flex items-center gap-2">
+              {/* Action Buttons: PDF, TXT, WhatsApp, Print */}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  id="portal-download-pdf-btn"
+                  onClick={handleDownloadPdf}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition shadow-lg ${theme.accentBg}`}
+                  title="Download official PDF receipt file"
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  <span>Download PDF</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="portal-download-txt-btn"
+                  onClick={handleDownloadTxt}
+                  className="px-3.5 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold flex items-center gap-1.5 border border-neutral-700 transition"
+                  title="Download plain text receipt file"
+                >
+                  <FileText className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Download .TXT</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={handleShareWhatsApp}
@@ -385,7 +453,7 @@ export const CustomerReceiptPortalModal: React.FC = () => {
                   title="Send or share via WhatsApp"
                 >
                   <Share2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">WhatsApp Receipt</span>
+                  <span className="hidden sm:inline">WhatsApp</span>
                 </button>
 
                 <button
@@ -402,10 +470,11 @@ export const CustomerReceiptPortalModal: React.FC = () => {
                   type="button"
                   onClick={handlePrintOrPdf}
                   id="print-download-receipt-btn"
-                  className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition shadow-lg ${theme.accentBg}`}
+                  className="px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs font-bold flex items-center gap-1.5 border border-neutral-700 transition"
+                  title="Print A4"
                 >
-                  <Printer className="w-4 h-4" />
-                  <span>Download / Print PDF</span>
+                  <Printer className="w-3.5 h-3.5 text-cyan-400" />
+                  <span className="hidden sm:inline">Print</span>
                 </button>
               </div>
             </div>
@@ -433,7 +502,7 @@ export const CustomerReceiptPortalModal: React.FC = () => {
                         {config.address || '108 Olympic Way, Fitness Plaza, Level 2'} • Tel: {config.phone || '+91 98765 43210'}
                       </p>
                       <p className="text-[10px] text-neutral-500 font-mono">
-                        GSTIN: 27AABCA1234F1Z8 • Email: {config.email || 'memberships@apexelite.fit'}
+                        GSTIN: 27AABCA1234F1Z8 • Email: {config.email || 'memberships@absolutegym.fit'}
                       </p>
                     </div>
                   </div>

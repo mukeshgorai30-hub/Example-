@@ -114,6 +114,7 @@ export const TrainerBookingModal: React.FC = () => {
                 <input
                   type="text"
                   required
+                  autoComplete="name"
                   placeholder="e.g. David Miller"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -129,6 +130,8 @@ export const TrainerBookingModal: React.FC = () => {
                   <input
                     type="email"
                     required
+                    autoComplete="email"
+                    spellCheck={false}
                     placeholder="e.g. david@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -141,6 +144,7 @@ export const TrainerBookingModal: React.FC = () => {
                   </label>
                   <input
                     type="tel"
+                    autoComplete="tel"
                     placeholder="e.g. +1 (555) 000-0000"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}

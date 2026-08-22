@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useGym } from '../../context/GymContext';
 import { themeStyles } from '../../utils/theme';
 import { CafeItem, CafeCategory } from '../../types';
+import { ImageUploadField } from './ImageUploadField';
 import {
   Coffee,
   Plus,
@@ -92,7 +93,7 @@ export const CafeManagerTab: React.FC<CafeManagerTabProps> = ({ onNotify }) => {
 
   const cafeConfig = config.cafe || {
     enabled: true,
-    name: 'Apex Fuel Bar & Clean Cafe',
+    name: 'Absolute Fuel Bar & Clean Cafe',
     tagline: 'Precision Macro Meals, Whey Shakes & Performance Nutrition',
     description:
       'Fuel your workout before and refuel your muscles immediately after with our certified organic smoothies, whey isolate blends, pre-workout shots, and chef-curated macro bowls.',
@@ -122,7 +123,7 @@ export const CafeManagerTab: React.FC<CafeManagerTabProps> = ({ onNotify }) => {
   const [formIsAvailable, setFormIsAvailable] = useState(true);
 
   // Cafe General Settings fields
-  const [cafeName, setCafeName] = useState(cafeConfig.name || 'Apex Fuel Bar & Clean Cafe');
+  const [cafeName, setCafeName] = useState(cafeConfig.name || 'Absolute Fuel Bar & Clean Cafe');
   const [cafeTagline, setCafeTagline] = useState(cafeConfig.tagline || '');
   const [cafeHours, setCafeHours] = useState(cafeConfig.hours || '6:00 AM – 10:30 PM (Daily)');
   const [cafeDesc, setCafeDesc] = useState(cafeConfig.description || '');
@@ -254,7 +255,7 @@ export const CafeManagerTab: React.FC<CafeManagerTabProps> = ({ onNotify }) => {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-200">
+    <div className="space-y-8">
       {/* Header Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-neutral-800">
         <div>
@@ -310,7 +311,7 @@ export const CafeManagerTab: React.FC<CafeManagerTabProps> = ({ onNotify }) => {
                 type="text"
                 value={cafeName}
                 onChange={(e) => setCafeName(e.target.value)}
-                placeholder="e.g. Apex Fuel Bar & Clean Cafe"
+                placeholder="e.g. Absolute Fuel Bar & Clean Cafe"
                 className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
               />
             </div>
@@ -328,16 +329,13 @@ export const CafeManagerTab: React.FC<CafeManagerTabProps> = ({ onNotify }) => {
               />
             </div>
 
-            <div>
-              <label className="block text-[11px] font-bold uppercase text-neutral-400 mb-1">
-                Background Image URL (Optional):
-              </label>
-              <input
-                type="text"
+            <div className="sm:col-span-2 lg:col-span-1">
+              <ImageUploadField
+                label="Cafe Backdrop Image"
                 value={cafeBgImage}
-                onChange={(e) => setCafeBgImage(e.target.value)}
-                placeholder="https://images.unsplash.com/..."
-                className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                onChange={(val) => setCafeBgImage(val)}
+                aspectRatio="banner"
+                helperText="Upload custom backdrop for cafe bar."
               />
             </div>
           </div>
@@ -619,49 +617,15 @@ export const CafeManagerTab: React.FC<CafeManagerTabProps> = ({ onNotify }) => {
                 </div>
               </div>
 
-              {/* Image URL & Preset Picker */}
-              <div className="space-y-2">
-                <label className="block text-[11px] font-bold uppercase text-neutral-400">
-                  Item Image URL:
-                </label>
-                <input
-                  type="text"
-                  value={formImage}
-                  onChange={(e) => setFormImage(e.target.value)}
-                  placeholder="https://images.unsplash.com/..."
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400"
-                />
-
-                {/* Quick Presets Carousel */}
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-neutral-500 block mb-1.5">
-                    Or select high-definition image preset:
-                  </span>
-                  <div className="grid grid-cols-5 gap-1.5">
-                    {PRESET_CAFE_IMAGES.map((preset, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setFormImage(preset.url)}
-                        className={`p-1 rounded-lg border text-left flex flex-col items-center gap-1 transition ${
-                          formImage === preset.url
-                            ? 'border-amber-400 bg-amber-500/10'
-                            : 'border-neutral-800 bg-neutral-950 hover:border-neutral-700'
-                        }`}
-                      >
-                        <img
-                          src={preset.url}
-                          alt={preset.name}
-                          className="w-full h-10 object-cover rounded"
-                        />
-                        <span className="text-[8px] text-neutral-400 truncate w-full text-center">
-                          {preset.name}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              {/* Image Upload & HD Presets */}
+              <ImageUploadField
+                label="Item Image / Photo"
+                value={formImage}
+                onChange={(val) => setFormImage(val)}
+                presets={PRESET_CAFE_IMAGES}
+                aspectRatio="square"
+                helperText="Upload photo of shake, bowl, or snack from your computer/device or pick a preset."
+              />
 
               {/* Macro Nutritional Profile */}
               <div className="p-3.5 rounded-2xl bg-neutral-950 border border-neutral-800 space-y-2">

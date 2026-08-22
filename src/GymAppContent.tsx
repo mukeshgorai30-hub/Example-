@@ -3,12 +3,12 @@ import { useGym } from './context/GymContext';
 import { themeStyles } from './utils/theme';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { PlansSection } from './components/PlansSection';
-import { TrainersSection } from './components/TrainersSection';
-import { CafeSection } from './components/CafeSection';
 import { GallerySection } from './components/GallerySection';
+import { TrainersSection } from './components/TrainersSection';
+import { PlansSection } from './components/PlansSection';
+import { ClassScheduleSection } from './components/ClassScheduleSection';
+import { CafeSection } from './components/CafeSection';
 import { BmiCalculatorSection } from './components/BmiCalculatorSection';
-import { AiFitnessAdvisorSection } from './components/AiFitnessAdvisorSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { ContactSection } from './components/ContactSection';
 import { FaqSection } from './components/FaqSection';
@@ -145,23 +145,23 @@ export const GymAppContent: React.FC = () => {
       {/* Hero Header */}
       <Hero />
 
-      {/* Subscription Plans & Pricing */}
-      <PlansSection />
+      {/* 1st: Inside Absolute Gym (Facility Photography Gallery) */}
+      <GallerySection />
 
-      {/* Certified Trainers Roster */}
+      {/* 2nd: Meet Our Performance Coaches (Certified Trainers Roster) */}
       <TrainersSection />
 
-      {/* Fuel Bar & Gym Cafe Nutrition Corner */}
-      <CafeSection />
+      {/* 3rd: Choose Your Membership Package (Subscription Plans & Pricing) */}
+      <PlansSection />
 
-      {/* Facility Photography Gallery */}
-      <GallerySection />
+      {/* 4th: Class Timings & Studio Schedule (Yoga, Zumba, HIIT & More) */}
+      <ClassScheduleSection />
+
+      {/* 5th: Performance Fuel & Clean Nutrition (Fuel Bar & Gym Cafe) */}
+      <CafeSection />
 
       {/* Interactive BMI & Nutrition Calculator */}
       <BmiCalculatorSection />
-
-      {/* AI-Powered Fitness Plan Advisor (Gemini) */}
-      <AiFitnessAdvisorSection />
 
       {/* Verified Member Testimonials */}
       <TestimonialsSection />

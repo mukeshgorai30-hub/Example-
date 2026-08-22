@@ -12,8 +12,9 @@ import {
   ThemeColor,
   CafeItem,
   CafeConfig,
+  SpaServiceItem,
 } from '../types';
-import { defaultGymConfig, sampleInitialLeads } from '../data/defaultGymData';
+import { defaultGymConfig, sampleInitialLeads, defaultSpaServices } from '../data/defaultGymData';
 import { db, doc, onSnapshot, setDoc, getDoc, collection, getDocs, updateDoc, deleteDoc } from '../firebase';
 
 interface GymContextType {
@@ -87,6 +88,12 @@ interface GymContextType {
   updateFAQ: (faq: FAQ) => void;
   deleteFAQ: (id: string) => void;
 
+  // Spa & Steam operations
+  addSpaService: (item: SpaServiceItem) => void;
+  updateSpaService: (item: SpaServiceItem) => void;
+  deleteSpaService: (id: string) => void;
+  resetSpaServices: () => void;
+
   // Cafe operations
   addCafeItem: (item: CafeItem) => void;
   updateCafeItem: (item: CafeItem) => void;
@@ -118,12 +125,20 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const saved = localStorage.getItem(STORAGE_KEY_CONFIG);
       if (saved) {
         const parsed = JSON.parse(saved);
+        const gymName = parsed.name && !parsed.name.includes('Apex') ? parsed.name : defaultGymConfig.name;
+        const gymEmail = parsed.email && !parsed.email.includes('apex') ? parsed.email : defaultGymConfig.email;
+        const cafeName = parsed.cafe?.name && !parsed.cafe.name.includes('Apex') ? parsed.cafe.name : defaultGymConfig.cafe.name;
+
         return {
           ...defaultGymConfig,
           ...parsed,
+          name: gymName,
+          email: gymEmail,
+          spaServices: parsed.spaServices && parsed.spaServices.length > 0 ? parsed.spaServices : defaultSpaServices,
           cafe: {
             ...defaultGymConfig.cafe,
             ...(parsed.cafe || {}),
+            name: cafeName,
             items: parsed.cafe?.items && parsed.cafe.items.length > 0 ? parsed.cafe.items : defaultGymConfig.cafe.items,
           },
           currencySymbol: parsed.currencySymbol || '₹',
@@ -152,6 +167,7 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [cloudSyncStatus, setCloudSyncStatus] = useState<'synced' | 'saving' | 'offline'>('synced');
   const isInitialCloudLoadDone = useRef<boolean>(false);
   const isLocalUpdate = useRef<boolean>(false);
+  const lastSavedConfigJson = useRef<string>(JSON.stringify(config));
 
   // Modal States
   const [isAdminOpen, setIsAdminOpen] = useState(false);
@@ -174,20 +190,47 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       unsubscribeConfig = onSnapshot(
         configDocRef,
         (snapshot) => {
+          // Ignore local pending writes to avoid visual flicker/jerk during typing or edits
+          if (snapshot.metadata && snapshot.metadata.hasPendingWrites) {
+            return;
+          }
+
           if (snapshot.exists()) {
             const cloudData = snapshot.data() as Partial<GymConfig>;
             if (cloudData && !isLocalUpdate.current) {
-              setConfigState((prev) => ({
-                ...prev,
-                ...cloudData,
-                cafe: {
-                  ...prev.cafe,
-                  ...(cloudData.cafe || {}),
-                  items: cloudData.cafe?.items && cloudData.cafe.items.length > 0
-                    ? cloudData.cafe.items
-                    : prev.cafe?.items || defaultGymConfig.cafe.items,
-                },
-              }));
+              const cloudJson = JSON.stringify(cloudData);
+              if (cloudJson === lastSavedConfigJson.current) {
+                // Exact same data, do not trigger re-render
+                setIsCloudSynced(true);
+                setCloudSyncStatus('synced');
+                return;
+              }
+
+              lastSavedConfigJson.current = cloudJson;
+              setConfigState((prev) => {
+                const gymName = cloudData.name && !cloudData.name.includes('Apex') ? cloudData.name : (prev.name && !prev.name.includes('Apex') ? prev.name : defaultGymConfig.name);
+                const gymEmail = cloudData.email && !cloudData.email.includes('apex') ? cloudData.email : (prev.email && !prev.email.includes('apex') ? prev.email : defaultGymConfig.email);
+                const cafeName = cloudData.cafe?.name && !cloudData.cafe.name.includes('Apex') ? cloudData.cafe.name : (prev.cafe?.name && !prev.cafe.name.includes('Apex') ? prev.cafe.name : defaultGymConfig.cafe.name);
+
+                const merged: GymConfig = {
+                  ...prev,
+                  ...cloudData,
+                  name: gymName,
+                  email: gymEmail,
+                  spaServices: cloudData.spaServices && cloudData.spaServices.length > 0
+                    ? cloudData.spaServices
+                    : (prev.spaServices || defaultSpaServices),
+                  cafe: {
+                    ...prev.cafe,
+                    ...(cloudData.cafe || {}),
+                    name: cafeName,
+                    items: cloudData.cafe?.items && cloudData.cafe.items.length > 0
+                      ? cloudData.cafe.items
+                      : prev.cafe?.items || defaultGymConfig.cafe.items,
+                  },
+                };
+                return merged;
+              });
               setIsCloudSynced(true);
               setCloudSyncStatus('synced');
             }
@@ -286,8 +329,10 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // 3. Save config to local storage AND write to Firestore whenever config changes
   useEffect(() => {
+    const configStr = JSON.stringify(config);
+    lastSavedConfigJson.current = configStr;
     try {
-      localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(config));
+      localStorage.setItem(STORAGE_KEY_CONFIG, configStr);
       if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
         const bc = new BroadcastChannel('apex_gym_sync_channel');
         bc.postMessage({ type: 'SYNC_CONFIG', payload: config });
@@ -575,6 +620,37 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
   };
 
+  // Spa & Steam Management
+  const addSpaService = (newItem: SpaServiceItem) => {
+    setConfigState((prev) => ({
+      ...prev,
+      spaServices: [...(prev.spaServices || defaultSpaServices), newItem],
+    }));
+  };
+
+  const updateSpaService = (updatedItem: SpaServiceItem) => {
+    setConfigState((prev) => ({
+      ...prev,
+      spaServices: (prev.spaServices || defaultSpaServices).map((item) =>
+        item.id === updatedItem.id ? updatedItem : item
+      ),
+    }));
+  };
+
+  const deleteSpaService = (id: string) => {
+    setConfigState((prev) => ({
+      ...prev,
+      spaServices: (prev.spaServices || defaultSpaServices).filter((item) => item.id !== id),
+    }));
+  };
+
+  const resetSpaServices = () => {
+    setConfigState((prev) => ({
+      ...prev,
+      spaServices: defaultSpaServices,
+    }));
+  };
+
   // Leads Management
   const addLead = (leadData: Omit<MemberLead, 'id' | 'createdAt' | 'status'>): string => {
     const newId = `lead_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
@@ -694,6 +770,10 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addFAQ,
         updateFAQ,
         deleteFAQ,
+        addSpaService,
+        updateSpaService,
+        deleteSpaService,
+        resetSpaServices,
         addCafeItem,
         updateCafeItem,
         deleteCafeItem,

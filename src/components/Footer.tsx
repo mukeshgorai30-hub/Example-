@@ -12,7 +12,6 @@ import {
   Flame,
   ArrowUp,
   ShieldAlert,
-  Receipt,
   Lock,
 } from 'lucide-react';
 
@@ -22,7 +21,6 @@ export const Footer: React.FC = () => {
     themeColor,
     setIsAdminOpen,
     setIsTrialModalOpen,
-    setIsReceiptPortalOpen,
   } = useGym();
   const theme = themeStyles[themeColor];
 
@@ -50,15 +48,6 @@ export const Footer: React.FC = () => {
               >
                 Claim Free 1-Day Pass
               </button>
-              <button
-                id="footer-receipt-portal-btn"
-                onClick={() => setIsReceiptPortalOpen(true)}
-                className="px-3 py-2 rounded-lg text-xs font-bold bg-neutral-900 border border-neutral-700 text-neutral-200 hover:text-white transition flex items-center gap-1.5"
-                title="Self-download tax invoice & digital pass"
-              >
-                <Receipt className="w-3.5 h-3.5 text-amber-400" />
-                <span>Download Receipt</span>
-              </button>
             </div>
           </div>
 
@@ -69,27 +58,28 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2.5 text-xs text-neutral-400">
               <li>
-                <button
-                  onClick={() => setIsReceiptPortalOpen(true)}
-                  className="text-amber-400 hover:underline font-bold flex items-center gap-1 transition"
-                >
-                  <Receipt className="w-3 h-3" />
-                  <span>Download My Receipt & Pass</span>
-                </button>
-              </li>
-              <li>
-                <a href="#plans" className="hover:text-white transition">
-                  Membership Plans
+                <a href="#gallery" className="hover:text-white transition">
+                  Inside Facility Showcase
                 </a>
               </li>
               <li>
                 <a href="#trainers" className="hover:text-white transition">
-                  Certified Trainers
+                  Coaches/trainer info
+                </a>
+              </li>
+              <li>
+                <a href="#plans" className="hover:text-white transition">
+                  Membership Packages
+                </a>
+              </li>
+              <li>
+                <a href="#schedule" className="hover:text-white transition">
+                  Class Timetable
                 </a>
               </li>
               <li>
                 <a href="#cafe" className="hover:text-white transition">
-                  Fuel Bar & Cafe Menu
+                  Absolute Gym Cafe
                 </a>
               </li>
               <li>
@@ -123,16 +113,13 @@ export const Footer: React.FC = () => {
                 <span>Sunday:</span>
                 <span className="text-neutral-200 font-semibold">{config.operatingHours.sunday}</span>
               </li>
-              <li className="pt-2 text-emerald-400 text-[11px] font-bold">
-                ✓ 24/7 Keycard for VIP Black Members
-              </li>
             </ul>
           </div>
 
           {/* Col 4: Contact & Address */}
           <div>
             <h4 className="text-xs font-black uppercase tracking-wider text-neutral-300 mb-4">
-              Headquarters
+              Address
             </h4>
             <ul className="space-y-2.5 text-xs text-neutral-400">
               <li className="flex items-start gap-2">

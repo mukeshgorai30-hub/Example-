@@ -69,7 +69,7 @@ export const AiFitnessAdvisorSection: React.FC = () => {
       console.warn('AI API error, fallback to smart generation:', err);
       // Smart instant fallback
       setGeneratedPlan({
-        title: `Apex ${goal} High-Performance Protocol`,
+        title: `${config.name || 'Absolute'} ${goal} High-Performance Protocol`,
         recommendedTier: config.plans[1]?.name || 'Pro Athlete Plan',
         weeklySplit: [
           {
@@ -95,7 +95,7 @@ export const AiFitnessAdvisorSection: React.FC = () => {
         ],
         nutritionAdvice: 'Consume 1.8g protein per kg of bodyweight. Allocate 50g of clean complex carbs 90 minutes before your lifting session.',
         trainerRecommendation: 'Coach Marcus Vance (Strength) or Elena Rostova (Conditioning)',
-        proTip: 'Utilize the Apex Recovery Infrared Sauna for 15 minutes after heavy leg days to speed muscle glycogen restoration.',
+        proTip: `Utilize the ${config.name || 'Absolute'} Recovery Infrared Sauna for 15 minutes after heavy leg days to speed muscle glycogen restoration.`,
       });
     } finally {
       setIsLoading(false);

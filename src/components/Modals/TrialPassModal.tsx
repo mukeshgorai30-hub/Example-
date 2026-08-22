@@ -68,7 +68,7 @@ export const TrialPassModal: React.FC = () => {
               Your free 1-Day All-Access Pass is ready. Show this confirmation or provide your phone number at the front desk to enter and get your locker assigned.
             </p>
             <div className="p-4 rounded-xl bg-neutral-950 border border-dashed border-amber-500/40 text-center font-mono text-sm text-amber-400">
-              PASS CODE: APEX-VIP-{(Date.now() % 100000).toString().padStart(6, '0')}
+              PASS CODE: ABS-VIP-{(Date.now() % 100000).toString().padStart(6, '0')}
             </div>
             <div className="pt-2">
               <button
@@ -102,6 +102,7 @@ export const TrialPassModal: React.FC = () => {
                 <input
                   type="text"
                   required
+                  autoComplete="name"
                   placeholder="e.g. Alex Rivera"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -116,6 +117,8 @@ export const TrialPassModal: React.FC = () => {
                 <input
                   type="email"
                   required
+                  autoComplete="email"
+                  spellCheck={false}
                   placeholder="e.g. alex@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -129,6 +132,7 @@ export const TrialPassModal: React.FC = () => {
                 </label>
                 <input
                   type="tel"
+                  autoComplete="tel"
                   placeholder="e.g. +1 (555) 234-5678"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -143,13 +147,8 @@ export const TrialPassModal: React.FC = () => {
                   className={`w-full py-4 px-6 rounded-xl text-sm font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${theme.accentBg}`}
                 >
                   <Flame className="w-4 h-4" />
-                  <span>Generate Instant VIP Access Pass</span>
+                  <span>Get pass access</span>
                 </button>
-              </div>
-
-              <div className="text-[11px] text-neutral-500 text-center space-y-1">
-                <div>✓ 100% Free • Valid for 14 days from issue</div>
-                <div>✓ Must be 18+ or accompanied by an adult</div>
               </div>
             </form>
           </div>

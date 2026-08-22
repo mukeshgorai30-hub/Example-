@@ -8,7 +8,6 @@ import {
   Zap,
   Users,
   Trophy,
-  CheckCircle2,
   Calendar,
   Flame,
 } from 'lucide-react';
@@ -27,12 +26,14 @@ export const Hero: React.FC = () => {
   return (
     <section id="hero" className="relative w-full max-w-full min-h-[90vh] flex items-center justify-center overflow-hidden bg-neutral-950 pt-8 pb-20 border-b border-neutral-800">
       {/* Background Graphic & Atmospheric Overlay */}
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 z-0 pointer-events-none">
         <img
           src={config.heroBgImage || "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2000&q=80"}
           alt="Gym Training Facility"
-          className="w-full h-full object-cover object-center opacity-25 filter grayscale contrast-125 transition-all duration-700"
+          className="w-full h-full object-cover object-center opacity-25 filter grayscale contrast-125 transition-opacity duration-300"
           referrerPolicy="no-referrer"
+          loading="eager"
+          decoding="async"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/80 to-neutral-950/90" />
         <div className={`absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-b ${theme.gradientBg} blur-[120px] rounded-full pointer-events-none opacity-60`} />
@@ -41,8 +42,10 @@ export const Hero: React.FC = () => {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
         {/* Top Eyebrow Badge */}
         {config.heroBadge && (
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neutral-900/90 border border-neutral-800 backdrop-blur-md mb-8 animate-in fade-in slide-in-from-bottom-3 duration-500">
-            <span className="flex h-2 w-2 rounded-full bg-amber-400 animate-ping" />
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neutral-900/90 border border-neutral-800 backdrop-blur-md mb-8">
+            <span className="relative flex h-2 w-2">
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400" />
+            </span>
             <span className="text-xs sm:text-sm font-bold tracking-wider text-neutral-200 uppercase">
               {config.heroBadge}
             </span>
@@ -80,35 +83,6 @@ export const Hero: React.FC = () => {
             <Trophy className="w-5 h-5 text-amber-400" />
             <span>{config.heroSecondaryCtaText || 'Explore Plans & Pricing'}</span>
           </button>
-
-          <button
-            id="hero-ai-advisor-btn"
-            onClick={() => setIsAIModalOpen(true)}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-neutral-900/60 hover:bg-neutral-800/80 border border-neutral-800 text-neutral-300 hover:text-white font-semibold text-sm transition"
-          >
-            <Sparkles className={`w-4 h-4 ${theme.accentText}`} />
-            <span>AI Workout & Plan Matcher</span>
-          </button>
-        </div>
-
-        {/* Trust Badges */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm font-medium text-neutral-400">
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>No Long-Term Lock-in</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>Free Body Composition Scan</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>24/7 Keycard Available</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>Complimentary Towels & Spa</span>
-          </div>
         </div>
 
         {/* Stats Grid Strip */}

@@ -42,7 +42,7 @@ export const CafeSection: React.FC = () => {
 
   const cafeConfig = config.cafe || {
     enabled: true,
-    name: 'Apex Fuel Bar & Clean Cafe',
+    name: 'Absolute Fuel Bar & Clean Cafe',
     tagline: 'Precision Macro Meals, Whey Shakes & Performance Nutrition',
     description:
       'Fuel your workout before and refuel your muscles immediately after with our certified organic smoothies, whey isolate blends, pre-workout shots, and chef-curated macro bowls.',
@@ -99,7 +99,7 @@ export const CafeSection: React.FC = () => {
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 text-xs font-black uppercase tracking-widest text-amber-400">
               <Coffee className="w-3.5 h-3.5" />
-              <span>{cafeConfig.name || 'Fuel Bar & Nutrition Cafe'}</span>
+              <span>Absolute Gym Cafe</span>
             </div>
 
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-white">
@@ -115,22 +115,7 @@ export const CafeSection: React.FC = () => {
                 <Clock className="w-3.5 h-3.5 text-amber-400" />
                 <strong className="text-white">Hours:</strong> {cafeConfig.hours}
               </span>
-              <span className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-neutral-900 border border-neutral-800">
-                <Award className="w-3.5 h-3.5 text-emerald-400" />
-                <span>100% Macro-Calculated & Freshly Blended</span>
-              </span>
             </div>
-          </div>
-
-          {/* Quick Counter Perks Callout */}
-          <div className="bg-neutral-900/90 border border-neutral-800 rounded-2xl p-4 sm:p-5 max-w-sm space-y-2 text-xs shadow-xl">
-            <div className="flex items-center gap-2 font-black uppercase tracking-wider text-amber-400">
-              <Sparkles className="w-4 h-4" />
-              <span>Member Perk: 10% Off</span>
-            </div>
-            <p className="text-neutral-300">
-              Pro & VIP Elite cardholders receive complimentary discounts on all shakes & macro meals at the counter!
-            </p>
           </div>
         </div>
 
@@ -185,6 +170,8 @@ export const CafeSection: React.FC = () => {
             <div className="relative w-full sm:w-64">
               <input
                 type="text"
+                autoComplete="off"
+                spellCheck={false}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search shakes, oats, bowls..."
@@ -224,6 +211,7 @@ export const CafeSection: React.FC = () => {
                         alt={item.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
+                        decoding="async"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
 
@@ -315,7 +303,7 @@ export const CafeSection: React.FC = () => {
                       className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition shadow-md ${theme.accentBg}`}
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
-                      <span>Order / Pre-Order</span>
+                      <span>Members Only - Order</span>
                     </button>
                   </div>
                 </div>

@@ -16,6 +16,9 @@ import { GymLogo, renderLogoIcon } from '../GymLogo';
 import { ReceiptModal, ReceiptData } from '../Modals/ReceiptModal';
 import { CafeManagerTab } from './CafeManagerTab';
 import { FaqManagerTab } from './FaqManagerTab';
+import { SpaManagerTab } from './SpaManagerTab';
+import { ImageUploadField } from './ImageUploadField';
+import { defaultSpaServices } from '../../data/defaultGymData';
 import {
   X,
   ShieldAlert,
@@ -56,6 +59,7 @@ import {
   Crown,
   HeartPulse,
   Target,
+  Droplets,
   Swords,
   Skull,
   FileText,
@@ -67,6 +71,13 @@ import {
   Navigation,
   Globe,
   LogOut,
+  Copy,
+  Music,
+  Lock,
+  KeyRound,
+  User,
+  Smartphone,
+  ShieldCheck,
 } from 'lucide-react';
 
 export const AdminModal: React.FC = () => {
@@ -126,9 +137,15 @@ export const AdminModal: React.FC = () => {
 
   const [editingClass, setEditingClass] = useState<GymClass | null>(null);
   const [isAddingClass, setIsAddingClass] = useState(false);
+  const [adminClassDayFilter, setAdminClassDayFilter] = useState<string>('All');
+  const [adminClassCategoryFilter, setAdminClassCategoryFilter] = useState<string>('All');
+  const [adminClassSearch, setAdminClassSearch] = useState<string>('');
 
   const [editingAmenity, setEditingAmenity] = useState<GymAmenity | null>(null);
   const [isAddingAmenity, setIsAddingAmenity] = useState(false);
+
+  const [editingTestimonial, setEditingTestimonial] = useState<Testimonial | null>(null);
+  const [isAddingTestimonial, setIsAddingTestimonial] = useState(false);
 
   const [newGalleryTitle, setNewGalleryTitle] = useState('');
   const [newGalleryCategory, setNewGalleryCategory] = useState<'Gym Floor' | 'Recovery & Spa' | 'Classes & Studio' | 'Equipment'>('Gym Floor');
@@ -296,9 +313,9 @@ export const AdminModal: React.FC = () => {
         </div>
       </div>
 
-      {/* Save Notification Toast */}
+      {/* Non-intrusive Floating Save Notification Toast (prevents layout shift / jerk) */}
       {saveBanner && (
-        <div className="bg-emerald-500 text-black px-4 py-2 text-xs font-black uppercase tracking-wider text-center flex items-center justify-center gap-2 animate-in slide-in-from-top duration-200">
+        <div className="fixed top-16 right-6 z-50 bg-emerald-500 text-black px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider shadow-2xl flex items-center gap-2 pointer-events-none transition-all">
           <CheckCircle2 className="w-4 h-4" />
           <span>{saveBanner}</span>
         </div>
@@ -319,7 +336,8 @@ export const AdminModal: React.FC = () => {
             { id: 'backgrounds', label: 'Section Background Images', icon: <Layers className="w-4 h-4 text-cyan-400" />, badge: '11 Sections' },
             { id: 'stats', label: 'Stats & Facility Metrics', icon: <Activity className="w-4 h-4" /> },
             { id: 'general', label: 'General & Identity', icon: <Building2 className="w-4 h-4" /> },
-            { id: 'plans', label: 'Subscription Plans', icon: <CreditCard className="w-4 h-4" />, badge: `${config.plans.length}` },
+            { id: 'plans', label: 'Subscription Packages', icon: <CreditCard className="w-4 h-4" />, badge: `${config.plans.length} Pkgs` },
+            { id: 'spa', label: 'Massage & Steam Spa', icon: <Droplets className="w-4 h-4 text-cyan-400" />, badge: `${(config.spaServices || defaultSpaServices).length} Rows` },
             { id: 'cafe', label: 'Fuel Bar & Cafe Menu', icon: <Coffee className="w-4 h-4 text-amber-400" />, badge: `${config.cafe?.items?.length || 0} Items` },
             { id: 'trainers', label: 'Trainers & Coaches', icon: <Users className="w-4 h-4" />, badge: `${config.trainers.length}` },
             { id: 'classes', label: 'Class Schedule', icon: <Calendar className="w-4 h-4" />, badge: `${config.classes.length}` },
@@ -394,7 +412,7 @@ export const AdminModal: React.FC = () => {
         <div className="flex-1 bg-neutral-900/50 p-4 sm:p-8 overflow-y-auto text-white">
           {/* TAB 1: OVERVIEW */}
           {adminTab === 'overview' && (
-            <div className="space-y-8 max-w-5xl mx-auto animate-in fade-in duration-200">
+            <div className="space-y-8 max-w-5xl mx-auto">
               <div>
                 <h3 className="text-2xl font-black uppercase tracking-tight text-white">
                   Gym Performance & CMS Overview
@@ -534,7 +552,7 @@ export const AdminModal: React.FC = () => {
 
           {/* TAB: BRAND LOGO & ICON STUDIO */}
           {adminTab === 'logo' && (
-            <div className="space-y-8 max-w-5xl mx-auto animate-in fade-in duration-200">
+            <div className="space-y-8 max-w-5xl mx-auto">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-2xl font-black uppercase text-white flex items-center gap-2">
@@ -676,47 +694,26 @@ export const AdminModal: React.FC = () => {
 
                 {/* IMAGE LOGO SETTINGS (When type === 'image') */}
                 {config.logo?.type === 'image' && (
-                  <div className="p-5 rounded-xl bg-neutral-950 border border-neutral-800 space-y-4 animate-in fade-in">
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
-                        Custom Logo Image URL (PNG, SVG, JPG, WebP):
-                      </label>
-                      <div className="flex gap-2">
-                        <input
-                          type="url"
-                          value={config.logo.imageUrl || ''}
-                          onChange={(e) =>
-                            updateConfig({
-                              logo: {
-                                ...config.logo,
-                                imageUrl: e.target.value,
-                              },
-                            })
-                          }
-                          placeholder="https://your-domain.com/logo.png"
-                          className="flex-1 bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400 font-mono"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            updateConfig({
-                              logo: {
-                                ...config.logo,
-                                imageUrl: '',
-                              },
-                            });
-                          }}
-                          className="px-3 py-2 bg-neutral-900 border border-neutral-800 hover:border-neutral-700 rounded-xl text-xs text-neutral-400 hover:text-white font-bold"
-                        >
-                          Clear
-                        </button>
-                      </div>
-                    </div>
+                  <div className="p-5 rounded-xl bg-neutral-950 border border-neutral-800 space-y-4">
+                    <ImageUploadField
+                      label="Gym Brand Logo Photo / Emblem"
+                      value={config.logo.imageUrl}
+                      onChange={(val) =>
+                        updateConfig({
+                          logo: {
+                            ...config.logo,
+                            imageUrl: val,
+                          },
+                        })
+                      }
+                      aspectRatio="square"
+                      helperText="Upload your official transparent PNG, SVG, or high-res JPG gym brand mark from your local device."
+                    />
 
                     {/* Sample Gym Logo Presets */}
                     <div className="space-y-2 pt-2">
                       <span className="text-[11px] font-black uppercase text-neutral-400">
-                        Quick Sample Image Logos:
+                        Or select sample gym logo preset:
                       </span>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {[
@@ -973,7 +970,7 @@ export const AdminModal: React.FC = () => {
 
           {/* TAB: THEMES & COLOR STUDIO */}
           {adminTab === 'visuals' && (
-            <div className="space-y-8 max-w-5xl mx-auto animate-in fade-in duration-200">
+            <div className="space-y-8 max-w-5xl mx-auto">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-2xl font-black uppercase text-white flex items-center gap-2">
@@ -1166,7 +1163,7 @@ export const AdminModal: React.FC = () => {
 
           {/* TAB: SECTION BACKGROUND IMAGES IN EVERY PAGE */}
           {adminTab === 'backgrounds' && (
-            <div className="space-y-8 max-w-5xl mx-auto animate-in fade-in duration-200">
+            <div className="space-y-8 max-w-5xl mx-auto">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-2xl font-black uppercase text-white flex items-center gap-2">
@@ -1364,75 +1361,18 @@ export const AdminModal: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Image URL input */}
-                    <div className="space-y-1.5">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400">
-                        Image URL (High-Res Web URL):
-                      </label>
-                      <input
-                        type="url"
-                        value={section.currentValue || ''}
-                        onChange={(e) => updateConfig({ [section.id]: e.target.value })}
-                        placeholder={section.defaultValue}
-                        className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400 font-mono"
-                      />
-                    </div>
-
-                    {/* Live Preview Thumbnail with Dark Gradient Simulation */}
-                    <div className="relative h-36 rounded-xl overflow-hidden border border-neutral-800 bg-neutral-950">
-                      <img
-                        src={section.currentValue || section.defaultValue}
-                        alt={`${section.title} Backdrop Preview`}
-                        className="w-full h-full object-cover opacity-60 filter contrast-125"
-                        referrerPolicy="no-referrer"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/40 to-transparent flex items-end p-4">
-                        <div className="text-left">
-                          <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-white text-black">
-                            {section.title}
-                          </span>
-                          <p className="text-xs font-bold text-neutral-300 mt-1">
-                            {section.currentValue ? 'Custom Image Active' : 'Default Curated Backdrop Active'}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Quick Presets */}
-                    <div className="space-y-2 pt-1">
-                      <span className="text-[11px] font-black uppercase text-neutral-400">
-                        ⚡ 1-Click Curated Presets:
-                      </span>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {section.presets.map((preset) => (
-                          <button
-                            key={preset.title}
-                            type="button"
-                            onClick={() => {
-                              updateConfig({ [section.id]: preset.url });
-                              triggerSaveNotification(`${section.title} background set to ${preset.title}!`);
-                            }}
-                            className={`group relative h-16 rounded-xl overflow-hidden border text-left transition ${
-                              section.currentValue === preset.url
-                                ? 'border-amber-400 ring-2 ring-amber-400/50'
-                                : 'border-neutral-800 hover:border-neutral-600'
-                            }`}
-                          >
-                            <img
-                              src={preset.url}
-                              alt={preset.title}
-                              className="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition"
-                              referrerPolicy="no-referrer"
-                            />
-                            <div className="absolute inset-0 bg-black/60 group-hover:bg-black/30 transition flex items-end p-1.5">
-                              <span className="text-[10px] font-extrabold text-white leading-tight truncate">
-                                {preset.title}
-                              </span>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    {/* Image Upload Field */}
+                    <ImageUploadField
+                      label={`${section.title} Backdrop Photo`}
+                      value={section.currentValue}
+                      onChange={(val) => {
+                        updateConfig({ [section.id]: val });
+                        triggerSaveNotification(`${section.title} backdrop updated!`);
+                      }}
+                      presets={section.presets}
+                      aspectRatio="video"
+                      helperText="Upload an image from your computer/device or choose from high-definition presets below."
+                    />
                   </div>
                 ))}
               </div>
@@ -1441,7 +1381,7 @@ export const AdminModal: React.FC = () => {
 
           {/* TAB: STATS & FACILITY METRICS */}
           {adminTab === 'stats' && (
-            <div className="space-y-8 max-w-4xl mx-auto animate-in fade-in duration-200">
+            <div className="space-y-8 max-w-4xl mx-auto">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-2xl font-black uppercase text-white flex items-center gap-2">
@@ -1696,7 +1636,7 @@ export const AdminModal: React.FC = () => {
             </div>
           )}
           {adminTab === 'general' && (
-            <div className="space-y-6 max-w-4xl mx-auto animate-in fade-in duration-200">
+            <div className="space-y-6 max-w-4xl mx-auto">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-2xl font-black uppercase text-white">
@@ -1928,24 +1868,12 @@ export const AdminModal: React.FC = () => {
                     </div>
                   </div>
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                        Hero Background Image URL:
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => setAdminTab('visuals')}
-                        className="text-xs text-amber-400 font-bold hover:underline"
-                      >
-                        Browse HD Presets & Themes →
-                      </button>
-                    </div>
-                    <input
-                      type="url"
-                      value={config.heroBgImage || ''}
-                      onChange={(e) => updateConfig({ heroBgImage: e.target.value })}
-                      placeholder="https://images.unsplash.com/..."
-                      className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-amber-400"
+                    <ImageUploadField
+                      label="Hero Stage Background Image"
+                      value={config.heroBgImage}
+                      onChange={(val) => updateConfig({ heroBgImage: val })}
+                      aspectRatio="video"
+                      helperText="Upload a high-energy photo for the primary gym hero background banner."
                     />
                   </div>
                 </div>
@@ -2092,52 +2020,142 @@ export const AdminModal: React.FC = () => {
                     </div>
                   </div>
                 </div>
+
+                {/* Staff Security & Admin Master PIN Settings */}
+                <div className="pt-4 border-t border-neutral-800 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-black uppercase text-amber-400 flex items-center gap-2">
+                      <Lock className="w-4 h-4" />
+                      <span>Staff Portal & Master Security PIN</span>
+                    </h4>
+                    <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">
+                      2FA OTP Layer Active
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-1">
+                        Master Admin Password / PIN:
+                      </label>
+                      <input
+                        type="text"
+                        value={config.adminPin || '1234'}
+                        onChange={(e) => updateConfig({ adminPin: e.target.value })}
+                        className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-2 text-sm text-white font-mono"
+                        placeholder="e.g. 1234 or apex2025"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-1">
+                        Authorized Staff Role:
+                      </label>
+                      <input
+                        type="text"
+                        disabled
+                        value="Super Administrator / Gym Manager"
+                        className="w-full bg-neutral-950/60 border border-neutral-800/80 rounded-xl px-4 py-2 text-sm text-neutral-400 font-mono"
+                      />
+                    </div>
+                  </div>
+                  <p className="text-xs text-neutral-400">
+                    Changing this PIN updates the authentication key required for the Staff Login page, OTP validation, and password recovery.
+                  </p>
+                </div>
               </div>
             </div>
           )}
 
           {/* TAB 3: SUBSCRIPTION PLANS CMS */}
           {adminTab === 'plans' && (
-            <div className="space-y-6 max-w-5xl mx-auto animate-in fade-in duration-200">
-              <div className="flex items-center justify-between">
+            <div className="space-y-6 max-w-5xl mx-auto">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-2xl font-black uppercase text-white">
-                    Membership Plans Management
+                    Membership Packages & Passes Management
                   </h3>
                   <p className="text-xs text-neutral-400">
-                    Add, edit, reprice, or customize features for all membership packages.
+                    Add, edit, reprice, or customize duration (Days, Months, Years) and features for all membership packages.
                   </p>
                 </div>
-                <button
-                  onClick={() => {
-                    const newId = `plan_${Date.now()}`;
-                    setEditingPlan({
-                      id: newId,
-                      name: 'New Custom Tier',
-                      tagline: 'Customized membership access package.',
-                      priceMonthly: 1999,
-                      priceYearly: 1499,
-                      popular: false,
-                      badge: 'NEW',
-                      features: ['Full Gym Floor Access', 'Locker & Shower Included'],
-                      notIncluded: ['VIP Recovery Spa'],
-                      ctaText: 'Join Now',
-                    });
-                    setIsAddingPlan(true);
-                  }}
-                  className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 ${theme.accentBg}`}
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add New Plan</span>
-                </button>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    onClick={() => {
+                      const newId = `plan_${Date.now()}`;
+                      setEditingPlan({
+                        id: newId,
+                        name: 'New Custom Package',
+                        duration: '1 Month',
+                        tagline: 'Customized membership access package.',
+                        priceMonthly: 1999,
+                        popular: false,
+                        badge: 'NEW',
+                        features: ['Full Gym Floor Access', 'Locker & Shower Included', 'Free WiFi & Parking'],
+                        notIncluded: ['VIP Recovery Spa'],
+                        ctaText: 'Choose Plan',
+                      });
+                      setIsAddingPlan(true);
+                    }}
+                    className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 ${theme.accentBg}`}
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add New Package</span>
+                  </button>
+                </div>
               </div>
+
+              {/* Quick Template Selector when adding */}
+              {isAddingPlan && !editingPlan?.name.startsWith('1 ') && !editingPlan?.name.startsWith('3 ') && (
+                <div className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800">
+                  <div className="text-xs font-bold uppercase text-neutral-400 mb-2 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Quick Start Duration Templates:</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { name: '1-Day All-Access Pass', duration: '1 Day', price: 299, tagline: 'Single full-day drop-in pass for gym & turf.' },
+                      { name: '3-Days Traveler Pass', duration: '3 Days', price: 699, tagline: '3 consecutive days full fitness floor access.' },
+                      { name: '7-Days Sprint Pass', duration: '7 Days', price: 1299, tagline: '1 week unlimited strength & cardio training.' },
+                      { name: '15-Days Flex Pass', duration: '15 Days', price: 2199, tagline: 'Half-month intensive workout pass.' },
+                      { name: '1-Month Standard', duration: '1 Month', price: 2999, tagline: 'Monthly gym membership with locker access.' },
+                      { name: '3-Months Momentum', duration: '3 Months', price: 7499, tagline: 'Quarterly habit builder package.' },
+                      { name: '6-Months Transformation', duration: '6 Months', price: 13499, tagline: 'Half-yearly body transformation program.' },
+                      { name: '1-Year Annual Elite', duration: '1 Year', price: 22999, tagline: 'Full 365 days VIP access with 4 guest passes.' },
+                      { name: '2-Years Championship', duration: '2 Years', price: 39999, tagline: '24 months guaranteed rate freeze & all perks.' },
+                    ].map((tpl, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => {
+                          setEditingPlan({
+                            id: `plan_${Date.now()}`,
+                            name: tpl.name,
+                            duration: tpl.duration,
+                            tagline: tpl.tagline,
+                            priceMonthly: tpl.price,
+                            popular: tpl.duration === '1 Year' || tpl.duration === '3 Months',
+                            badge: tpl.duration === '1 Year' ? 'BEST VALUE' : tpl.duration === '1 Day' ? 'DROP-IN' : undefined,
+                            features: ['Full Gym Floor Access', 'Locker & Shower Included', 'Trainer Guidance On Floor'],
+                            notIncluded: tpl.duration.includes('Day') ? ['Free Guest Passes', 'Personal Lockers'] : undefined,
+                            ctaText: `Choose ${tpl.duration}`,
+                          });
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-neutral-950 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white text-xs font-bold transition flex items-center gap-1.5"
+                      >
+                        <Clock className="w-3 h-3 text-amber-400" />
+                        <span>{tpl.duration}</span>
+                        <span className="text-neutral-500 font-mono">({config.currencySymbol || '₹'}{tpl.price})</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Plan Edit Modal / Drawer */}
               {(editingPlan || isAddingPlan) && (
                 <div className="bg-neutral-950 border-2 border-amber-500/50 rounded-2xl p-6 shadow-2xl space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
                     <h4 className="text-lg font-black uppercase text-amber-400">
-                      {isAddingPlan ? 'Create New Subscription Tier' : `Edit Plan: ${editingPlan?.name}`}
+                      {isAddingPlan ? 'Create New Package Tier' : `Edit Package: ${editingPlan?.name}`}
                     </h4>
                     <button
                       onClick={() => {
@@ -2152,38 +2170,88 @@ export const AdminModal: React.FC = () => {
 
                   {editingPlan && (
                     <div className="space-y-4">
+                      {/* Package Duration Selector */}
+                      <div className="p-4 rounded-xl bg-neutral-900/80 border border-neutral-800">
+                        <label className="block text-xs font-black uppercase tracking-wider text-amber-400 mb-2">
+                          Package Duration (Days, Months, Years):
+                        </label>
+                        <div className="flex flex-wrap gap-2 mb-3">
+                          {[
+                            '1 Day',
+                            '3 Days',
+                            '7 Days',
+                            '15 Days',
+                            '1 Month',
+                            '2 Months',
+                            '3 Months',
+                            '6 Months',
+                            '1 Year',
+                            '2 Years',
+                          ].map((dur) => (
+                            <button
+                              key={dur}
+                              type="button"
+                              onClick={() => setEditingPlan({ ...editingPlan, duration: dur })}
+                              className={`px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1 ${
+                                editingPlan.duration === dur
+                                  ? `${theme.accentBg} shadow-md`
+                                  : 'bg-neutral-950 text-neutral-400 border border-neutral-800 hover:text-white'
+                              }`}
+                            >
+                              <Clock className="w-3 h-3" />
+                              <span>{dur}</span>
+                            </button>
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <span className="text-[11px] text-neutral-400 block mb-1">
+                              Duration Label (or custom days/years):
+                            </span>
+                            <input
+                              type="text"
+                              value={editingPlan.duration || '1 Month'}
+                              placeholder="e.g. 1 Day, 7 Days, 1 Month, 1 Year, 2 Years"
+                              onChange={(e) => setEditingPlan({ ...editingPlan, duration: e.target.value })}
+                              className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white font-mono"
+                            />
+                          </div>
+                          <div>
+                            <span className="text-[11px] text-neutral-400 block mb-1">
+                              Button CTA Label:
+                            </span>
+                            <input
+                              type="text"
+                              value={editingPlan.ctaText || `Choose ${editingPlan.duration || 'Plan'}`}
+                              placeholder="e.g. Choose 1 Day, Join 1 Year Pass"
+                              onChange={(e) => setEditingPlan({ ...editingPlan, ctaText: e.target.value })}
+                              className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
+                        <div className="sm:col-span-2">
                           <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
-                            Plan Name:
+                            Plan / Package Name:
                           </label>
                           <input
                             type="text"
                             value={editingPlan.name}
                             onChange={(e) => setEditingPlan({ ...editingPlan, name: e.target.value })}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
+                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white font-bold"
                           />
                         </div>
                         <div>
                           <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
-                            Monthly Price ({config.currencySymbol || '₹'}):
+                            Price for this Duration ({config.currencySymbol || '₹'}):
                           </label>
                           <input
                             type="number"
                             value={editingPlan.priceMonthly}
                             onChange={(e) => setEditingPlan({ ...editingPlan, priceMonthly: Number(e.target.value) })}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
-                            Annual Price / Mo ({config.currencySymbol || '₹'}):
-                          </label>
-                          <input
-                            type="number"
-                            value={editingPlan.priceYearly}
-                            onChange={(e) => setEditingPlan({ ...editingPlan, priceYearly: Number(e.target.value) })}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
+                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white font-mono font-bold"
                           />
                         </div>
                       </div>
@@ -2207,7 +2275,7 @@ export const AdminModal: React.FC = () => {
                           <input
                             type="text"
                             value={editingPlan.badge || ''}
-                            placeholder="e.g. MOST POPULAR"
+                            placeholder="e.g. POPULAR, BEST VALUE, DROP-IN"
                             onChange={(e) => setEditingPlan({ ...editingPlan, badge: e.target.value })}
                             className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
                           />
@@ -2222,7 +2290,7 @@ export const AdminModal: React.FC = () => {
                             onChange={(e) => setEditingPlan({ ...editingPlan, popular: e.target.checked })}
                             className="w-4 h-4 rounded accent-amber-400"
                           />
-                          <span>Highlight as Recommended / Popular Tier</span>
+                          <span>Highlight as Featured / Recommended Package</span>
                         </label>
                       </div>
 
@@ -2240,7 +2308,7 @@ export const AdminModal: React.FC = () => {
                               features: e.target.value.split('\n').filter((l) => l.trim().length > 0),
                             })
                           }
-                          className="w-full bg-neutral-900 border border-neutral-800 rounded-xl p-3 text-xs text-white"
+                          className="w-full bg-neutral-900 border border-neutral-800 rounded-xl p-3 text-xs text-white font-mono"
                         />
                       </div>
 
@@ -2258,7 +2326,7 @@ export const AdminModal: React.FC = () => {
                               notIncluded: e.target.value.split('\n').filter((l) => l.trim().length > 0),
                             })
                           }
-                          className="w-full bg-neutral-900 border border-neutral-800 rounded-xl p-3 text-xs text-white"
+                          className="w-full bg-neutral-900 border border-neutral-800 rounded-xl p-3 text-xs text-white font-mono"
                         />
                       </div>
 
@@ -2276,17 +2344,17 @@ export const AdminModal: React.FC = () => {
                           onClick={() => {
                             if (isAddingPlan) {
                               addPlan(editingPlan);
-                              triggerSaveNotification(`Created new plan: ${editingPlan.name}`);
+                              triggerSaveNotification(`Created new package: ${editingPlan.name} (${editingPlan.duration || '1 Month'})`);
                             } else {
                               updatePlan(editingPlan);
-                              triggerSaveNotification(`Updated plan: ${editingPlan.name}`);
+                              triggerSaveNotification(`Updated package: ${editingPlan.name}`);
                             }
                             setEditingPlan(null);
                             setIsAddingPlan(false);
                           }}
                           className={`px-5 py-2 rounded-xl text-xs font-black uppercase ${theme.accentBg}`}
                         >
-                          Save Plan
+                          Save Package
                         </button>
                       </div>
                     </div>
@@ -2295,7 +2363,7 @@ export const AdminModal: React.FC = () => {
               )}
 
               {/* Plans Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                 {config.plans.map((plan) => (
                   <div
                     key={plan.id}
@@ -2303,15 +2371,31 @@ export const AdminModal: React.FC = () => {
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h4 className="text-lg font-black uppercase text-white">{plan.name}</h4>
+                        <h4 className="text-base font-black uppercase text-white">{plan.name}</h4>
                         {plan.popular && (
                           <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">
                             POPULAR
                           </span>
                         )}
                       </div>
+
+                      <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+                        <span className="px-2 py-0.5 rounded bg-neutral-800 text-amber-400 text-xs font-mono font-bold flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {plan.duration || '1 Month'}
+                        </span>
+                        {plan.badge && (
+                          <span className="px-2 py-0.5 rounded bg-neutral-800/80 text-neutral-300 text-[10px] font-bold">
+                            {plan.badge}
+                          </span>
+                        )}
+                      </div>
+
                       <div className="text-2xl font-black text-amber-400 mt-2 font-mono">
-                        {config.currencySymbol || '₹'}{plan.priceMonthly.toLocaleString('en-IN')}/mo
+                        {config.currencySymbol || '₹'}{plan.priceMonthly.toLocaleString('en-IN')}
+                        <span className="text-xs text-neutral-400 font-sans font-normal ml-1">
+                          / {plan.duration || '1 Month'}
+                        </span>
                       </div>
                       <div className="text-xs text-neutral-400 mt-1 line-clamp-2">{plan.tagline}</div>
                       <div className="mt-4 text-xs text-neutral-300 space-y-1">
@@ -2329,7 +2413,7 @@ export const AdminModal: React.FC = () => {
                     <div className="flex items-center gap-2 mt-6 pt-4 border-t border-neutral-800">
                       <button
                         onClick={() => {
-                          setEditingPlan({ ...plan });
+                          setEditingPlan({ ...plan, duration: plan.duration || '1 Month' });
                           setIsAddingPlan(false);
                         }}
                         className="flex-1 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold flex items-center justify-center gap-1"
@@ -2339,9 +2423,9 @@ export const AdminModal: React.FC = () => {
                       </button>
                       <button
                         onClick={() => {
-                          if (confirm(`Delete plan ${plan.name}?`)) {
+                          if (confirm(`Delete package ${plan.name}?`)) {
                             deletePlan(plan.id);
-                            triggerSaveNotification(`Deleted plan: ${plan.name}`);
+                            triggerSaveNotification(`Deleted package: ${plan.name}`);
                           }
                         }}
                         className="p-2 rounded-xl bg-red-950/60 hover:bg-red-900/80 text-red-400 border border-red-900/60"
@@ -2358,7 +2442,7 @@ export const AdminModal: React.FC = () => {
 
           {/* TAB 4: TRAINERS CMS */}
           {adminTab === 'trainers' && (
-            <div className="space-y-6 max-w-5xl mx-auto animate-in fade-in duration-200">
+            <div className="space-y-6 max-w-5xl mx-auto">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-2xl font-black uppercase text-white">
@@ -2473,17 +2557,16 @@ export const AdminModal: React.FC = () => {
                             className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
                           />
                         </div>
-                        <div>
-                          <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
-                            Photo URL:
-                          </label>
-                          <input
-                            type="text"
-                            value={editingTrainer.image}
-                            onChange={(e) => setEditingTrainer({ ...editingTrainer, image: e.target.value })}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
-                          />
-                        </div>
+                      </div>
+
+                      <div>
+                        <ImageUploadField
+                          label="Coach Profile Photo"
+                          value={editingTrainer.image}
+                          onChange={(val) => setEditingTrainer({ ...editingTrainer, image: val })}
+                          aspectRatio="square"
+                          helperText="Upload portrait photo of the trainer from your computer or phone."
+                        />
                       </div>
 
                       <div>
@@ -2622,49 +2705,164 @@ export const AdminModal: React.FC = () => {
 
           {/* TAB 5: CLASSES & SCHEDULE CMS */}
           {adminTab === 'classes' && (
-            <div className="space-y-6 max-w-5xl mx-auto animate-in fade-in duration-200">
-              <div className="flex items-center justify-between">
+            <div className="space-y-6 max-w-5xl mx-auto">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h3 className="text-2xl font-black uppercase text-white">
-                    Class Timetable & Studio Sessions
+                  <h3 className="text-2xl font-black uppercase text-white flex items-center gap-2">
+                    <span>Class Timings & Studio Schedule</span>
+                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-neutral-800 text-amber-400 font-bold">
+                      {config.classes.length} Total
+                    </span>
                   </h3>
-                  <p className="text-xs text-neutral-400">
-                    Schedule weekly fitness classes, assign instructors, and set room capacities.
+                  <p className="text-xs text-neutral-400 mt-1">
+                    Add, edit, or adjust class timings (Yoga, Zumba, HIIT, Strength) with live real-time sync across mobile & web.
                   </p>
                 </div>
-                <button
-                  onClick={() => {
-                    const newId = `class_${Date.now()}`;
-                    setEditingClass({
-                      id: newId,
-                      title: 'Functional Turf Conditioning',
-                      category: 'HIIT & Conditioning',
-                      trainerName: config.trainers[0]?.name || 'Marcus Vance',
-                      dayOfWeek: 'Monday',
-                      time: '07:00 AM',
-                      durationMinutes: 45,
-                      intensity: 'High Intensity',
-                      capacity: 20,
-                      reservedCount: 0,
-                      room: 'Main Turf Arena',
-                      description: 'High energy circuit training targeting speed, agility, and cardiovascular power.',
-                    });
-                    setIsAddingClass(true);
-                  }}
-                  className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 ${theme.accentBg}`}
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add New Class</span>
-                </button>
+
+                {/* Quick Add Action Buttons */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => {
+                      const newId = `class_yoga_${Date.now()}`;
+                      const yogaTrainer = config.trainers.find(t => t.name.toLowerCase().includes('sofia') || t.specialties?.some(s => s.toLowerCase().includes('yoga')))?.name || config.trainers[0]?.name || 'Sofia Chen';
+                      setEditingClass({
+                        id: newId,
+                        title: 'Sunrise Vinyasa Yoga & Pranayama',
+                        category: 'Yoga & Mobility',
+                        trainerName: yogaTrainer,
+                        dayOfWeek: (adminClassDayFilter !== 'All' ? adminClassDayFilter : 'Monday') as any,
+                        time: '06:30 AM',
+                        durationMinutes: 60,
+                        intensity: 'All Levels',
+                        capacity: 25,
+                        reservedCount: 0,
+                        room: 'Zen Mind & Body Studio',
+                        description: 'Gentle flow, sun salutations, spinal mobility, and restorative breathwork.',
+                      });
+                      setIsAddingClass(true);
+                    }}
+                    className="px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg transition"
+                  >
+                    <HeartPulse className="w-3.5 h-3.5" />
+                    <span>+ Add Yoga Class</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      const newId = `class_zumba_${Date.now()}`;
+                      const zumbaTrainer = config.trainers.find(t => t.name.toLowerCase().includes('ananya') || t.specialties?.some(s => s.toLowerCase().includes('zumba')))?.name || config.trainers[0]?.name || 'Ananya Sharma';
+                      setEditingClass({
+                        id: newId,
+                        title: 'High-Energy Zumba Dance Party',
+                        category: 'Zumba & Dance',
+                        trainerName: zumbaTrainer,
+                        dayOfWeek: (adminClassDayFilter !== 'All' ? adminClassDayFilter : 'Monday') as any,
+                        time: '06:30 PM',
+                        durationMinutes: 50,
+                        intensity: 'High Intensity',
+                        capacity: 35,
+                        reservedCount: 0,
+                        room: 'Aerobic & Dance Studio',
+                        description: 'Calorie-burning Latin, pop and Bollywood dance fitness with infectious energy.',
+                      });
+                      setIsAddingClass(true);
+                    }}
+                    className="px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-black shadow-lg transition"
+                  >
+                    <Music className="w-3.5 h-3.5" />
+                    <span>+ Add Zumba Class</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      const newId = `class_${Date.now()}`;
+                      setEditingClass({
+                        id: newId,
+                        title: 'Functional Turf Conditioning',
+                        category: 'HIIT & Conditioning',
+                        trainerName: config.trainers[0]?.name || 'Marcus Vance',
+                        dayOfWeek: (adminClassDayFilter !== 'All' ? adminClassDayFilter : 'Monday') as any,
+                        time: '07:00 AM',
+                        durationMinutes: 45,
+                        intensity: 'High Intensity',
+                        capacity: 20,
+                        reservedCount: 0,
+                        room: 'Main Turf Arena',
+                        description: 'High energy circuit training targeting speed, agility, and cardiovascular power.',
+                      });
+                      setIsAddingClass(true);
+                    }}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 ${theme.accentBg}`}
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>+ Custom Class</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Class Search & Filter Bar */}
+              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                {/* Search */}
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={adminClassSearch}
+                    onChange={(e) => setAdminClassSearch(e.target.value)}
+                    placeholder="Search classes, Yoga, Zumba, coach, room, timing..."
+                    className="w-full bg-neutral-950 border border-neutral-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-amber-500"
+                  />
+                  {adminClassSearch && (
+                    <button
+                      onClick={() => setAdminClassSearch('')}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white text-xs"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+
+                {/* Day Filter */}
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-neutral-400 uppercase whitespace-nowrap">Day:</span>
+                  <select
+                    value={adminClassDayFilter}
+                    onChange={(e) => setAdminClassDayFilter(e.target.value)}
+                    className="bg-neutral-950 border border-neutral-800 rounded-xl px-2.5 py-2 text-xs text-white"
+                  >
+                    <option value="All">All Days</option>
+                    {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((d) => (
+                      <option key={d} value={d}>{d}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Category Filter */}
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-neutral-400 uppercase whitespace-nowrap">Category:</span>
+                  <select
+                    value={adminClassCategoryFilter}
+                    onChange={(e) => setAdminClassCategoryFilter(e.target.value)}
+                    className="bg-neutral-950 border border-neutral-800 rounded-xl px-2.5 py-2 text-xs text-white"
+                  >
+                    <option value="All">All Categories</option>
+                    <option value="Yoga & Mobility">🧘 Yoga & Mobility</option>
+                    <option value="Zumba & Dance">💃 Zumba & Dance</option>
+                  </select>
+                </div>
               </div>
 
               {/* Class Edit Drawer */}
               {(editingClass || isAddingClass) && (
                 <div className="bg-neutral-950 border-2 border-amber-500/50 rounded-2xl p-6 shadow-2xl space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
-                    <h4 className="text-lg font-black uppercase text-amber-400">
-                      {isAddingClass ? 'Schedule New Class' : `Edit Class: ${editingClass?.title}`}
-                    </h4>
+                    <div className="flex items-center gap-2">
+                      {editingClass?.category === 'Yoga & Mobility' && <HeartPulse className="w-5 h-5 text-emerald-400" />}
+                      {editingClass?.category === 'Zumba & Dance' && <Music className="w-5 h-5 text-amber-400" />}
+                      <h4 className="text-lg font-black uppercase text-amber-400">
+                        {isAddingClass ? 'Schedule New Class' : `Edit Class: ${editingClass?.title}`}
+                      </h4>
+                    </div>
                     <button
                       onClick={() => {
                         setEditingClass(null);
@@ -2687,7 +2885,8 @@ export const AdminModal: React.FC = () => {
                             type="text"
                             value={editingClass.title}
                             onChange={(e) => setEditingClass({ ...editingClass, title: e.target.value })}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
+                            placeholder="e.g. Sunrise Yoga Flow or Zumba Party"
+                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400"
                           />
                         </div>
                         <div>
@@ -2697,15 +2896,10 @@ export const AdminModal: React.FC = () => {
                           <select
                             value={editingClass.category}
                             onChange={(e) => setEditingClass({ ...editingClass, category: e.target.value as any })}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
+                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400"
                           >
-                            <option value="Strength">Strength</option>
-                            <option value="HIIT & Conditioning">HIIT & Conditioning</option>
-                            <option value="Spin & Cycle">Spin & Cycle</option>
-                            <option value="Boxing / MMA">Boxing / MMA</option>
-                            <option value="Yoga & Mobility">Yoga & Mobility</option>
-                            <option value="CrossFit">CrossFit</option>
-                            <option value="Recovery & Spa">Recovery & Spa</option>
+                            <option value="Yoga & Mobility">🧘 Yoga & Mobility</option>
+                            <option value="Zumba & Dance">💃 Zumba & Dance</option>
                           </select>
                         </div>
                         <div>
@@ -2715,7 +2909,7 @@ export const AdminModal: React.FC = () => {
                           <select
                             value={editingClass.dayOfWeek}
                             onChange={(e) => setEditingClass({ ...editingClass, dayOfWeek: e.target.value as any })}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
+                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400"
                           >
                             {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((d) => (
                               <option key={d} value={d}>{d}</option>
@@ -2727,25 +2921,25 @@ export const AdminModal: React.FC = () => {
                       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                         <div>
                           <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
-                            Time:
+                            Class Timing:
                           </label>
                           <input
                             type="text"
                             value={editingClass.time}
-                            placeholder="e.g. 06:30 AM"
+                            placeholder="e.g. 06:30 AM / 06:00 PM"
                             onChange={(e) => setEditingClass({ ...editingClass, time: e.target.value })}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
+                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400"
                           />
                         </div>
                         <div>
                           <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
-                            Duration (Mins):
+                            Duration (Minutes):
                           </label>
                           <input
                             type="number"
                             value={editingClass.durationMinutes}
                             onChange={(e) => setEditingClass({ ...editingClass, durationMinutes: Number(e.target.value) })}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
+                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400"
                           />
                         </div>
                         <div>
@@ -2756,23 +2950,23 @@ export const AdminModal: React.FC = () => {
                             type="number"
                             value={editingClass.capacity}
                             onChange={(e) => setEditingClass({ ...editingClass, capacity: Number(e.target.value) })}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
+                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400"
                           />
                         </div>
                         <div>
                           <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
-                            Room / Arena:
+                            Current Bookings:
                           </label>
                           <input
-                            type="text"
-                            value={editingClass.room}
-                            onChange={(e) => setEditingClass({ ...editingClass, room: e.target.value })}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
+                            type="number"
+                            value={editingClass.reservedCount}
+                            onChange={(e) => setEditingClass({ ...editingClass, reservedCount: Number(e.target.value) })}
+                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400"
                           />
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                           <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
                             Assigned Coach:
@@ -2780,7 +2974,7 @@ export const AdminModal: React.FC = () => {
                           <select
                             value={editingClass.trainerName}
                             onChange={(e) => setEditingClass({ ...editingClass, trainerName: e.target.value })}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
+                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400"
                           >
                             {config.trainers.map((t) => (
                               <option key={t.id} value={t.name}>{t.name} ({t.role})</option>
@@ -2794,7 +2988,7 @@ export const AdminModal: React.FC = () => {
                           <select
                             value={editingClass.intensity}
                             onChange={(e) => setEditingClass({ ...editingClass, intensity: e.target.value as any })}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
+                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400"
                           >
                             <option value="All Levels">All Levels</option>
                             <option value="Beginner">Beginner</option>
@@ -2804,34 +2998,94 @@ export const AdminModal: React.FC = () => {
                             <option value="Extreme">Extreme</option>
                           </select>
                         </div>
+                        <div>
+                          <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
+                            Studio / Room Location:
+                          </label>
+                          <input
+                            type="text"
+                            value={editingClass.room}
+                            placeholder="e.g. Zen Mind & Body Studio, Aerobic & Dance Studio"
+                            onChange={(e) => setEditingClass({ ...editingClass, room: e.target.value })}
+                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400"
+                          />
+                        </div>
                       </div>
 
-                      <div className="flex justify-end gap-3 pt-3">
-                        <button
-                          onClick={() => {
-                            setEditingClass(null);
-                            setIsAddingClass(false);
-                          }}
-                          className="px-4 py-2 rounded-xl bg-neutral-800 text-neutral-300 text-xs font-bold"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          onClick={() => {
-                            if (isAddingClass) {
-                              addClass(editingClass);
-                              triggerSaveNotification(`Scheduled class: ${editingClass.title}`);
-                            } else {
-                              updateClass(editingClass);
-                              triggerSaveNotification(`Updated class: ${editingClass.title}`);
-                            }
-                            setEditingClass(null);
-                            setIsAddingClass(false);
-                          }}
-                          className={`px-5 py-2 rounded-xl text-xs font-black uppercase ${theme.accentBg}`}
-                        >
-                          Save Class Schedule
-                        </button>
+                      <div>
+                        <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
+                          Class Description:
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={editingClass.description}
+                          onChange={(e) => setEditingClass({ ...editingClass, description: e.target.value })}
+                          placeholder="Describe the workout, target benefits, music or pace..."
+                          className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400"
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between pt-3 border-t border-neutral-800">
+                        {/* Quick Duplicate to another day */}
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-bold text-neutral-400 uppercase hidden sm:inline">
+                            Quick Clone To:
+                          </span>
+                          <div className="flex flex-wrap gap-1">
+                            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((shortDay, idx) => {
+                              const fullDay = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][idx];
+                              return (
+                                <button
+                                  key={shortDay}
+                                  type="button"
+                                  onClick={() => {
+                                    const clonedClass: GymClass = {
+                                      ...editingClass,
+                                      id: `class_${Date.now()}_${shortDay.toLowerCase()}`,
+                                      dayOfWeek: fullDay as any,
+                                    };
+                                    addClass(clonedClass);
+                                    triggerSaveNotification(`Cloned ${editingClass.title} to ${fullDay}!`);
+                                  }}
+                                  className="px-2 py-1 rounded bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-[10px] font-bold text-neutral-300 hover:text-white"
+                                  title={`Duplicate this class to ${fullDay}`}
+                                >
+                                  +{shortDay}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingClass(null);
+                              setIsAddingClass(false);
+                            }}
+                            className="px-4 py-2 rounded-xl bg-neutral-800 text-neutral-300 text-xs font-bold"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isAddingClass) {
+                                addClass(editingClass);
+                                triggerSaveNotification(`Scheduled class: ${editingClass.title} for ${editingClass.dayOfWeek} at ${editingClass.time}`);
+                              } else {
+                                updateClass(editingClass);
+                                triggerSaveNotification(`Updated class: ${editingClass.title}`);
+                              }
+                              setEditingClass(null);
+                              setIsAddingClass(false);
+                            }}
+                            className={`px-5 py-2 rounded-xl text-xs font-black uppercase ${theme.accentBg}`}
+                          >
+                            Save Class Schedule
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -2839,70 +3093,144 @@ export const AdminModal: React.FC = () => {
               )}
 
               {/* Class List Table */}
-              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl overflow-hidden shadow-xl">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-neutral-950 text-neutral-400 uppercase font-black text-[10px] border-b border-neutral-800">
-                      <tr>
-                        <th className="p-4">Day & Time</th>
-                        <th className="p-4">Class Title</th>
-                        <th className="p-4">Category</th>
-                        <th className="p-4">Coach</th>
-                        <th className="p-4">Room</th>
-                        <th className="p-4">Capacity</th>
-                        <th className="p-4 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-neutral-800">
-                      {config.classes.map((cls) => (
-                        <tr key={cls.id} className="hover:bg-neutral-800/40 transition">
-                          <td className="p-4 font-bold text-white whitespace-nowrap">
-                            <span className="text-amber-400 block">{cls.dayOfWeek}</span>
-                            {cls.time} ({cls.durationMinutes}m)
-                          </td>
-                          <td className="p-4 font-extrabold text-white">{cls.title}</td>
-                          <td className="p-4 text-neutral-300">{cls.category}</td>
-                          <td className="p-4 text-white font-bold">{cls.trainerName}</td>
-                          <td className="p-4 text-neutral-400">{cls.room}</td>
-                          <td className="p-4 text-neutral-300 font-mono">
-                            {cls.reservedCount} / {cls.capacity}
-                          </td>
-                          <td className="p-4 text-right whitespace-nowrap">
-                            <button
-                              onClick={() => {
-                                setEditingClass({ ...cls });
-                                setIsAddingClass(false);
-                              }}
-                              className="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white mr-2"
-                              title="Edit Class"
-                            >
-                              <Edit2 className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={() => {
-                                if (confirm(`Delete class ${cls.title}?`)) {
-                                  deleteClass(cls.id);
-                                  triggerSaveNotification(`Deleted class: ${cls.title}`);
-                                }
-                              }}
-                              className="p-1.5 rounded-lg bg-red-950/80 hover:bg-red-900 text-red-400"
-                              title="Delete Class"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+              {(() => {
+                const filteredAdminClasses = config.classes.filter((cls) => {
+                  const matchesDay = adminClassDayFilter === 'All' || cls.dayOfWeek === adminClassDayFilter;
+                  const matchesCategory = adminClassCategoryFilter === 'All' || cls.category === adminClassCategoryFilter;
+                  const q = adminClassSearch.toLowerCase().trim();
+                  const matchesSearch =
+                    !q ||
+                    cls.title.toLowerCase().includes(q) ||
+                    cls.trainerName.toLowerCase().includes(q) ||
+                    cls.category.toLowerCase().includes(q) ||
+                    cls.room.toLowerCase().includes(q) ||
+                    cls.time.toLowerCase().includes(q) ||
+                    cls.dayOfWeek.toLowerCase().includes(q);
+                  return matchesDay && matchesCategory && matchesSearch;
+                });
+
+                return (
+                  <div className="bg-neutral-900 border border-neutral-800 rounded-2xl overflow-hidden shadow-xl">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-neutral-950 text-neutral-400 uppercase font-black text-[10px] border-b border-neutral-800">
+                          <tr>
+                            <th className="p-4">Day & Time</th>
+                            <th className="p-4">Class Title</th>
+                            <th className="p-4">Category</th>
+                            <th className="p-4">Coach</th>
+                            <th className="p-4">Room</th>
+                            <th className="p-4">Capacity</th>
+                            <th className="p-4 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-neutral-800">
+                          {filteredAdminClasses.length === 0 ? (
+                            <tr>
+                              <td colSpan={7} className="p-8 text-center text-neutral-400">
+                                No classes found matching filter criteria. Click "+ Add Yoga Class" or "+ Add Zumba Class" above to schedule.
+                              </td>
+                            </tr>
+                          ) : (
+                            filteredAdminClasses.map((cls) => {
+                              const isYoga = cls.category === 'Yoga & Mobility';
+                              const isZumba = cls.category === 'Zumba & Dance';
+
+                              return (
+                                <tr key={cls.id} className="hover:bg-neutral-800/40 transition">
+                                  <td className="p-4 font-bold text-white whitespace-nowrap">
+                                    <span className="text-amber-400 block">{cls.dayOfWeek}</span>
+                                    <div className="flex items-center gap-1 text-neutral-300 font-normal">
+                                      <Clock className="w-3 h-3 text-neutral-500" />
+                                      <span>{cls.time}</span>
+                                      <span className="text-[10px] text-neutral-500">({cls.durationMinutes}m)</span>
+                                    </div>
+                                  </td>
+                                  <td className="p-4">
+                                    <div className="font-extrabold text-white flex items-center gap-1.5">
+                                      {isYoga && <HeartPulse className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                                      {isZumba && <Music className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                                      <span>{cls.title}</span>
+                                    </div>
+                                    <span className="text-[10px] text-neutral-400 font-mono block mt-0.5">
+                                      {cls.intensity}
+                                    </span>
+                                  </td>
+                                  <td className="p-4">
+                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
+                                      isYoga ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' :
+                                      isZumba ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' :
+                                      'bg-neutral-800 text-neutral-300'
+                                    }`}>
+                                      {cls.category}
+                                    </span>
+                                  </td>
+                                  <td className="p-4 text-white font-bold whitespace-nowrap">{cls.trainerName}</td>
+                                  <td className="p-4 text-neutral-400">{cls.room}</td>
+                                  <td className="p-4 text-neutral-300 font-mono whitespace-nowrap">
+                                    {cls.reservedCount} / {cls.capacity}
+                                  </td>
+                                  <td className="p-4 text-right whitespace-nowrap">
+                                    {/* Edit Button */}
+                                    <button
+                                      onClick={() => {
+                                        setEditingClass({ ...cls });
+                                        setIsAddingClass(false);
+                                      }}
+                                      className="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white mr-1.5 transition"
+                                      title="Edit Class"
+                                    >
+                                      <Edit2 className="w-3.5 h-3.5" />
+                                    </button>
+
+                                    {/* Clone / Duplicate Button */}
+                                    <button
+                                      onClick={() => {
+                                        const cloned: GymClass = {
+                                          ...cls,
+                                          id: `class_${Date.now()}`,
+                                          title: `${cls.title} (Copy)`,
+                                          reservedCount: 0,
+                                        };
+                                        addClass(cloned);
+                                        triggerSaveNotification(`Duplicated class: ${cloned.title}`);
+                                      }}
+                                      className="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white mr-1.5 transition"
+                                      title="Duplicate Class"
+                                    >
+                                      <Copy className="w-3.5 h-3.5" />
+                                    </button>
+
+                                    {/* Delete Button */}
+                                    <button
+                                      onClick={() => {
+                                        if (confirm(`Delete class "${cls.title}" on ${cls.dayOfWeek}?`)) {
+                                          deleteClass(cls.id);
+                                          triggerSaveNotification(`Deleted class: ${cls.title}`);
+                                        }
+                                      }}
+                                      className="p-1.5 rounded-lg bg-red-950/80 hover:bg-red-900 text-red-400 transition"
+                                      title="Delete Class"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
 
           {/* TAB 6: LEADS & ENQUIRIES CMS */}
           {adminTab === 'leads' && (
-            <div className="space-y-6 max-w-5xl mx-auto animate-in fade-in duration-200">
+            <div className="space-y-6 max-w-5xl mx-auto">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-2xl font-black uppercase text-white">
@@ -3106,7 +3434,7 @@ export const AdminModal: React.FC = () => {
 
           {/* TAB 7: AMENITIES CMS */}
           {adminTab === 'amenities' && (
-            <div className="space-y-6 max-w-5xl mx-auto animate-in fade-in duration-200">
+            <div className="space-y-6 max-w-5xl mx-auto">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-2xl font-black uppercase text-white">
@@ -3168,17 +3496,16 @@ export const AdminModal: React.FC = () => {
                             className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
                           />
                         </div>
-                        <div>
-                          <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
-                            Image URL:
-                          </label>
-                          <input
-                            type="text"
-                            value={editingAmenity.image}
-                            onChange={(e) => setEditingAmenity({ ...editingAmenity, image: e.target.value })}
-                            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white"
-                          />
-                        </div>
+                      </div>
+
+                      <div>
+                        <ImageUploadField
+                          label="Amenity / Facility Photo"
+                          value={editingAmenity.image}
+                          onChange={(val) => setEditingAmenity({ ...editingAmenity, image: val })}
+                          aspectRatio="video"
+                          helperText="Upload a photo of the facility, equipment zone, sauna, or studio."
+                        />
                       </div>
 
                       <div>
@@ -3266,7 +3593,7 @@ export const AdminModal: React.FC = () => {
 
           {/* TAB 8: GALLERY CMS */}
           {adminTab === 'gallery' && (
-            <div className="space-y-6 max-w-5xl mx-auto animate-in fade-in duration-200">
+            <div className="space-y-6 max-w-5xl mx-auto">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-2xl font-black uppercase text-white">
@@ -3299,18 +3626,23 @@ export const AdminModal: React.FC = () => {
                     <option value="Classes & Studio">Classes & Studio</option>
                     <option value="Equipment">Equipment</option>
                   </select>
-                  <input
-                    type="text"
-                    placeholder="Image URL (Unsplash or direct link)"
-                    value={newGalleryImage}
-                    onChange={(e) => setNewGalleryImage(e.target.value)}
-                    className="bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white"
-                  />
                 </div>
+
+                <ImageUploadField
+                  label="Upload Gallery Photo"
+                  value={newGalleryImage}
+                  onChange={(val) => setNewGalleryImage(val)}
+                  aspectRatio="video"
+                  helperText="Upload gym floor shots, workout action, or locker rooms directly from local files."
+                />
+
                 <div className="flex justify-end">
                   <button
                     onClick={() => {
-                      if (!newGalleryTitle || !newGalleryImage) return;
+                      if (!newGalleryTitle || !newGalleryImage) {
+                        alert('Please provide a title and photo for the gallery item.');
+                        return;
+                      }
                       addGalleryItem({
                         id: `gal_${Date.now()}`,
                         title: newGalleryTitle,
@@ -3321,9 +3653,9 @@ export const AdminModal: React.FC = () => {
                       setNewGalleryImage('');
                       triggerSaveNotification('New gallery image added!');
                     }}
-                    className={`px-4 py-2 rounded-xl text-xs font-black uppercase ${theme.accentBg}`}
+                    className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase ${theme.accentBg}`}
                   >
-                    Add Image
+                    Add Image to Gallery
                   </button>
                 </div>
               </div>
@@ -3356,28 +3688,28 @@ export const AdminModal: React.FC = () => {
 
           {/* TAB 9: TESTIMONIALS CMS */}
           {adminTab === 'testimonials' && (
-            <div className="space-y-6 max-w-5xl mx-auto animate-in fade-in duration-200">
+            <div className="space-y-6 max-w-5xl mx-auto">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-2xl font-black uppercase text-white">
                     Member Reviews & Testimonials
                   </h3>
                   <p className="text-xs text-neutral-400">
-                    Add verified transformations and reviews to build high credibility.
+                    Add verified member transformations, photos, ratings, and quotes.
                   </p>
                 </div>
                 <button
                   onClick={() => {
-                    addTestimonial({
+                    setEditingTestimonial({
                       id: `test_${Date.now()}`,
-                      name: 'Jordan Brooks',
+                      name: '',
                       membership: 'Pro Athlete Member • 6 Months',
-                      quote: 'The coaches helped me restructure my diet and progressive overload. Gained 10 lbs of lean muscle!',
+                      quote: '',
                       rating: 5,
-                      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80',
-                      achievement: '+20 lbs on Bench Press',
+                      avatar: '',
+                      achievement: '',
                     });
-                    triggerSaveNotification('New testimonial added!');
+                    setIsAddingTestimonial(true);
                   }}
                   className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 ${theme.accentBg}`}
                 >
@@ -3386,15 +3718,162 @@ export const AdminModal: React.FC = () => {
                 </button>
               </div>
 
+              {/* Add / Edit Drawer */}
+              {(editingTestimonial || isAddingTestimonial) && editingTestimonial && (
+                <div className="bg-neutral-950 border-2 border-amber-500/50 rounded-2xl p-6 shadow-2xl space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
+                    <h4 className="text-lg font-black uppercase text-amber-400">
+                      {isAddingTestimonial ? 'Add Member Testimonial' : `Edit Review: ${editingTestimonial.name}`}
+                    </h4>
+                    <button
+                      onClick={() => {
+                        setEditingTestimonial(null);
+                        setIsAddingTestimonial(false);
+                      }}
+                      className="p-1 rounded bg-neutral-800 text-neutral-400 hover:text-white"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
+                          Member Name:
+                        </label>
+                        <input
+                          type="text"
+                          value={editingTestimonial.name}
+                          onChange={(e) => setEditingTestimonial({ ...editingTestimonial, name: e.target.value })}
+                          placeholder="e.g. Jordan Brooks"
+                          className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
+                          Membership / Tag:
+                        </label>
+                        <input
+                          type="text"
+                          value={editingTestimonial.membership}
+                          onChange={(e) => setEditingTestimonial({ ...editingTestimonial, membership: e.target.value })}
+                          placeholder="e.g. Pro Athlete • 6 Months"
+                          className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
+                          Star Rating (1-5):
+                        </label>
+                        <select
+                          value={editingTestimonial.rating}
+                          onChange={(e) => setEditingTestimonial({ ...editingTestimonial, rating: Number(e.target.value) })}
+                          className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+                        >
+                          <option value={5}>⭐⭐⭐⭐⭐ 5 Stars</option>
+                          <option value={4}>⭐⭐⭐⭐ 4 Stars</option>
+                          <option value={3}>⭐⭐⭐ 3 Stars</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
+                        Transformation / Result Badge:
+                      </label>
+                      <input
+                        type="text"
+                        value={editingTestimonial.achievement || ''}
+                        onChange={(e) => setEditingTestimonial({ ...editingTestimonial, achievement: e.target.value })}
+                        placeholder="e.g. Lost 14kg & Ran First Half-Marathon"
+                        className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
+
+                    <div>
+                      <ImageUploadField
+                        label="Member Avatar / Photo"
+                        value={editingTestimonial.avatar}
+                        onChange={(val) => setEditingTestimonial({ ...editingTestimonial, avatar: val })}
+                        aspectRatio="avatar"
+                        helperText="Upload member profile picture or transformation photo from local files."
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-neutral-400 uppercase mb-1">
+                        Review / Testimonial Quote:
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={editingTestimonial.quote}
+                        onChange={(e) => setEditingTestimonial({ ...editingTestimonial, quote: e.target.value })}
+                        placeholder="Write member review or testimonial..."
+                        className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
+
+                    <div className="flex justify-end gap-3 pt-3 border-t border-neutral-800">
+                      <button
+                        onClick={() => {
+                          setEditingTestimonial(null);
+                          setIsAddingTestimonial(false);
+                        }}
+                        className="px-4 py-2 rounded-xl bg-neutral-900 text-xs font-bold text-neutral-400 hover:text-white"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (!editingTestimonial.name.trim() || !editingTestimonial.quote.trim()) {
+                            alert('Please provide member name and review quote.');
+                            return;
+                          }
+                          if (isAddingTestimonial) {
+                            addTestimonial(editingTestimonial);
+                            triggerSaveNotification('New testimonial added!');
+                          } else {
+                            updateTestimonial(editingTestimonial);
+                            triggerSaveNotification('Testimonial updated!');
+                          }
+                          setEditingTestimonial(null);
+                          setIsAddingTestimonial(false);
+                        }}
+                        className={`px-5 py-2 rounded-xl text-xs font-black uppercase ${theme.accentBg}`}
+                      >
+                        {isAddingTestimonial ? 'Save Testimonial' : 'Update Testimonial'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {config.testimonials.map((test) => (
                   <div key={test.id} className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 flex flex-col justify-between">
                     <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="font-extrabold text-white">{test.name}</div>
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                          {test.avatar ? (
+                            <img
+                              src={test.avatar}
+                              alt={test.name}
+                              className="w-10 h-10 rounded-full object-cover border border-neutral-700"
+                              referrerPolicy="no-referrer"
+                            />
+                          ) : (
+                            <div className="w-10 h-10 rounded-full bg-neutral-800 flex items-center justify-center text-amber-400 font-black">
+                              {test.name.charAt(0)}
+                            </div>
+                          )}
+                          <div>
+                            <div className="font-extrabold text-white">{test.name}</div>
+                            <div className="text-xs text-neutral-400 font-medium">{test.membership}</div>
+                          </div>
+                        </div>
                         <div className="text-xs text-amber-400">{'★'.repeat(test.rating)}</div>
                       </div>
-                      <div className="text-xs text-neutral-400 font-medium">{test.membership}</div>
                       <p className="text-xs text-neutral-300 italic mt-3">"{test.quote}"</p>
                       {test.achievement && (
                         <div className="mt-3 text-[11px] font-bold text-emerald-400">
@@ -3403,15 +3882,25 @@ export const AdminModal: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="flex justify-end pt-4 mt-2 border-t border-neutral-800">
+                    <div className="flex justify-end gap-2 pt-4 mt-3 border-t border-neutral-800">
+                      <button
+                        onClick={() => {
+                          setEditingTestimonial(test);
+                          setIsAddingTestimonial(false);
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs text-white font-bold flex items-center gap-1"
+                      >
+                        <Edit2 className="w-3 h-3" />
+                        <span>Edit</span>
+                      </button>
                       <button
                         onClick={() => {
                           deleteTestimonial(test.id);
                           triggerSaveNotification('Testimonial removed.');
                         }}
-                        className="text-xs text-red-400 hover:text-red-300 flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-xs text-red-400 flex items-center gap-1"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3 h-3" />
                         <span>Delete</span>
                       </button>
                     </div>
@@ -3419,6 +3908,11 @@ export const AdminModal: React.FC = () => {
                 ))}
               </div>
             </div>
+          )}
+
+          {/* TAB: MASSAGE & STEAM SPA PRICING TABLE CMS */}
+          {adminTab === 'spa' && (
+            <SpaManagerTab onNotify={triggerSaveNotification} />
           )}
 
           {/* TAB: CAFE & FUEL BAR MENU */}
@@ -3433,7 +3927,7 @@ export const AdminModal: React.FC = () => {
 
           {/* TAB 10: BACKUP & FACTORY RESET */}
           {adminTab === 'backup' && (
-            <div className="space-y-6 max-w-4xl mx-auto animate-in fade-in duration-200">
+            <div className="space-y-6 max-w-4xl mx-auto">
               <div>
                 <h3 className="text-2xl font-black uppercase text-white">
                   Backup, Restore & Factory Reset

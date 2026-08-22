@@ -27,6 +27,8 @@ export const GallerySection: React.FC = () => {
             alt="Gallery Atmospheric Background"
             className="w-full h-full object-cover opacity-10 filter blur-xs scale-105"
             referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-neutral-950 via-neutral-950/85 to-neutral-950" />
         </div>
@@ -40,7 +42,7 @@ export const GallerySection: React.FC = () => {
             <span>Facility Showcase</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-black tracking-tight uppercase">
-            Inside Apex Elite
+            Inside {config.name || 'Absolute Gym'}
           </h2>
           <p className="mt-4 text-base sm:text-lg text-neutral-400">
             Take a visual tour through our pristine training arenas, recovery lounges, and athlete studios.
@@ -79,6 +81,8 @@ export const GallerySection: React.FC = () => {
                 alt={item.title}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/90 via-neutral-950/20 to-transparent opacity-60 group-hover:opacity-90 transition-opacity" />
 

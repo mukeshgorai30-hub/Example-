@@ -18,8 +18,10 @@ import {
   Edit3,
   Copy,
   Plus,
+  FileDown,
 } from 'lucide-react';
 import { GymLogo } from '../GymLogo';
+import { downloadReceiptAsPDF, downloadReceiptAsText, FormattedReceipt } from '../../utils/receiptGenerator';
 
 export interface ReceiptData {
   receiptNumber: string;
@@ -79,7 +81,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
       memberName: initialData?.memberName || 'Jessica Martinez',
       memberEmail: initialData?.memberEmail || 'jessica@example.com',
       memberPhone: initialData?.memberPhone || '+91 98765 43210',
-      memberId: initialData?.memberId || `APEX-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
+      memberId: initialData?.memberId || `ABS-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
       planName: initialData?.planName || 'Elite Pro Plan',
       duration: initialData?.duration || '1 Month (30 Days)',
       startDate: initialData?.startDate || today,
@@ -90,7 +92,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
       taxAmount: initialData?.taxAmount ?? tax,
       discountAmount: initialData?.discountAmount ?? 0,
       totalAmount: rawTotal,
-      notes: initialData?.notes || 'Thank you for choosing Apex Elite! Access granted to all gym zones and locker facilities.',
+      notes: initialData?.notes || 'Thank you for choosing Absolute Gym! Access granted to all gym zones and locker facilities.',
       trainerName: initialData?.trainerName || '',
     };
   });
@@ -108,7 +110,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
         memberName: initialData.memberName || 'Member Name',
         memberEmail: initialData.memberEmail || '',
         memberPhone: initialData.memberPhone || '',
-        memberId: initialData.memberId || `APEX-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
+        memberId: initialData.memberId || `ABS-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
         planName: initialData.planName || 'Fitness Membership',
         duration: initialData.duration || '1 Month',
         startDate: initialData.startDate || today,
@@ -126,6 +128,50 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   }, [initialData]);
 
   if (!isOpen) return null;
+
+  const handleDownloadPdf = () => {
+    const formatted: FormattedReceipt = {
+      receiptNumber: formData.receiptNumber,
+      date: formData.date,
+      memberName: formData.memberName,
+      memberEmail: formData.memberEmail,
+      memberPhone: formData.memberPhone,
+      memberId: formData.memberId || 'ABS-MEMBER',
+      planName: formData.planName,
+      duration: formData.duration,
+      startDate: formData.startDate,
+      expiryDate: formData.expiryDate,
+      paymentMethod: formData.paymentMethod,
+      transactionId: formData.transactionId,
+      baseAmount: formData.baseAmount,
+      taxAmount: formData.taxAmount,
+      discountAmount: formData.discountAmount,
+      totalAmount: formData.totalAmount,
+    };
+    downloadReceiptAsPDF(formatted, config);
+  };
+
+  const handleDownloadTxt = () => {
+    const formatted: FormattedReceipt = {
+      receiptNumber: formData.receiptNumber,
+      date: formData.date,
+      memberName: formData.memberName,
+      memberEmail: formData.memberEmail,
+      memberPhone: formData.memberPhone,
+      memberId: formData.memberId || 'ABS-MEMBER',
+      planName: formData.planName,
+      duration: formData.duration,
+      startDate: formData.startDate,
+      expiryDate: formData.expiryDate,
+      paymentMethod: formData.paymentMethod,
+      transactionId: formData.transactionId,
+      baseAmount: formData.baseAmount,
+      taxAmount: formData.taxAmount,
+      discountAmount: formData.discountAmount,
+      totalAmount: formData.totalAmount,
+    };
+    downloadReceiptAsText(formatted, config);
+  };
 
   const handlePrint = () => {
     window.print();
@@ -168,7 +214,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
           </div>
 
           {/* Quick Action Buttons */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setIsEditing(!isEditing)}
               className="px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-bold text-neutral-200 flex items-center gap-1.5 transition"
@@ -176,6 +222,28 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>{isEditing ? 'Preview Receipt' : 'Edit Details'}</span>
+            </button>
+
+            <button
+              type="button"
+              id="admin-download-receipt-pdf-btn"
+              onClick={handleDownloadPdf}
+              className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition shadow-lg ${theme.accentBg}`}
+              title="Download official PDF receipt file"
+            >
+              <FileDown className="w-3.5 h-3.5" />
+              <span>Download PDF</span>
+            </button>
+
+            <button
+              type="button"
+              id="admin-download-receipt-txt-btn"
+              onClick={handleDownloadTxt}
+              className="px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold flex items-center gap-1.5 border border-neutral-700 transition"
+              title="Download plain text receipt file"
+            >
+              <FileText className="w-3.5 h-3.5 text-amber-400" />
+              <span className="hidden sm:inline">Download .TXT</span>
             </button>
 
             <button
@@ -189,10 +257,11 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
             <button
               onClick={handlePrint}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition shadow-lg ${theme.accentBg}`}
+              className="px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs font-bold flex items-center gap-1.5 border border-neutral-700 transition"
+              title="Print A4"
             >
-              <Printer className="w-4 h-4" />
-              <span>Print / Save PDF</span>
+              <Printer className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Print</span>
             </button>
 
             <button
@@ -400,7 +469,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
                     {config.address || '108 Olympic Way, Fitness Plaza, Level 2'} • Tel: {config.phone || '+91 98765 43210'}
                   </p>
                   <p className="text-[10px] text-neutral-500 font-mono">
-                    GSTIN / Reg: 27AABCA1234F1Z8 • Email: {config.email || 'memberships@apexelite.fit'}
+                    GSTIN / Reg: 27AABCA1234F1Z8 • Email: {config.email || 'memberships@absolutegym.fit'}
                   </p>
                 </div>
               </div>
@@ -555,7 +624,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             {/* Footer Sign-off & Club Watermark */}
             <div className="mt-8 pt-4 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between text-[10px] text-neutral-500 gap-2">
               <div>
-                <span>Apex Elite Fitness Club • All Rights Reserved</span>
+                <span>Absolute Gym • All Rights Reserved</span>
               </div>
               <div className="flex items-center gap-1 font-mono">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />

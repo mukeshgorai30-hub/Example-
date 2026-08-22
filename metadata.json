@@ -1,5 +1,5 @@
 {
-  "name": "Apex Elite Gym & Fitness Club",
+  "name": "Absolute Gym",
   "description": "A high-performance, professional gym website featuring customizable subscription plans, trainer profiles, class schedules, interactive BMI tools, digital receipt downloads, a Fuel Bar & Cafe menu, and a comprehensive CMS admin panel.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

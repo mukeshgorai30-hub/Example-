@@ -56,6 +56,8 @@ export const ContactSection: React.FC = () => {
             alt="Contact Atmospheric Background"
             className="w-full h-full object-cover opacity-10 filter blur-xs scale-105"
             referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-neutral-950 via-neutral-950/85 to-neutral-950" />
         </div>
@@ -69,7 +71,7 @@ export const ContactSection: React.FC = () => {
             <span>Facility Location & Operating Hours</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-black tracking-tight uppercase">
-            Visit Apex Elite Today
+            Visit {config.name || 'Absolute Gym'} Today
           </h2>
           <p className="mt-4 text-base sm:text-lg text-neutral-400">
             Stop by for a workout, book a facility tour, or message our membership team directly.
@@ -81,7 +83,7 @@ export const ContactSection: React.FC = () => {
           <div className="lg:col-span-5 bg-neutral-900 rounded-2xl border border-neutral-800 p-6 sm:p-8 shadow-xl space-y-6">
             <div>
               <h3 className="text-xl font-black uppercase tracking-tight text-white mb-2">
-                Facility Headquarters
+                ABOUT OUR GYM
               </h3>
               <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
                 {config.description}
@@ -175,13 +177,9 @@ export const ContactSection: React.FC = () => {
                   <span className="text-neutral-400">Saturday</span>
                   <span className="text-white font-bold">{config.operatingHours.saturday}</span>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-neutral-800/60">
+                <div className="flex justify-between py-1.5">
                   <span className="text-neutral-400">Sunday</span>
                   <span className="text-white font-bold">{config.operatingHours.sunday}</span>
-                </div>
-                <div className="flex justify-between py-1.5">
-                  <span className="text-neutral-400">Holidays</span>
-                  <span className="text-amber-400 font-bold">{config.operatingHours.holidays}</span>
                 </div>
               </div>
             </div>
@@ -255,6 +253,7 @@ export const ContactSection: React.FC = () => {
                     <input
                       type="text"
                       required
+                      autoComplete="name"
                       placeholder="e.g. John Miller"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -269,6 +268,8 @@ export const ContactSection: React.FC = () => {
                     <input
                       type="email"
                       required
+                      autoComplete="email"
+                      spellCheck={false}
                       placeholder="e.g. john@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -283,6 +284,7 @@ export const ContactSection: React.FC = () => {
                   </label>
                   <input
                     type="tel"
+                    autoComplete="tel"
                     placeholder="e.g. +1 (555) 000-0000"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}

@@ -30,13 +30,12 @@ export const Navbar: React.FC = () => {
   const [announcementDismissed, setAnnouncementDismissed] = useState(false);
 
   const navLinks = [
-    { name: 'Overview', href: '#hero' },
+    { name: 'Inside Facility', href: '#gallery' },
+    { name: 'Coaches', href: '#trainers' },
     { name: 'Plans & Pricing', href: '#plans' },
-    { name: 'Trainers', href: '#trainers' },
+    { name: 'Class Timings', href: '#schedule' },
     { name: 'Fuel Bar & Cafe', href: '#cafe' },
     { name: 'BMI Calculator', href: '#calculator' },
-    { name: 'AI Workout Coach', href: '#ai-advisor' },
-    { name: 'Gallery', href: '#gallery' },
     { name: 'Contact', href: '#contact' },
   ];
 
@@ -56,7 +55,7 @@ export const Navbar: React.FC = () => {
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap min-w-0">
               <span className={`inline-flex items-center gap-1 font-bold shrink-0 ${theme.accentText}`}>
-                <Flame className="w-3.5 h-3.5 animate-pulse" /> ANNOUNCEMENT:
+                <Flame className="w-3.5 h-3.5" /> ANNOUNCEMENT:
               </span>
               <span className="truncate">{config.announcementText}</span>
             </div>

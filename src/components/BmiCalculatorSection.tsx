@@ -70,7 +70,7 @@ export const BmiCalculatorSection: React.FC = () => {
         label: 'Underweight',
         color: 'text-amber-400',
         bg: 'bg-amber-500/10 border-amber-500/30',
-        recommendation: 'Target hypercaloric nutrition + heavy barbell compound strength training 4x/week at Apex Elite.',
+        recommendation: `Target hypercaloric nutrition + heavy barbell compound strength training 4x/week at ${config.name || 'Absolute Gym'}.`,
       };
     } else if (bmi < 25) {
       return {
@@ -380,18 +380,6 @@ export const BmiCalculatorSection: React.FC = () => {
                 <span className="font-bold text-white">Coaching Note: </span>
                 {categoryInfo.recommendation}
               </div>
-            </div>
-
-            {/* Action CTA */}
-            <div className="mt-6 pt-4">
-              <button
-                id="bmi-claim-consultation-btn"
-                onClick={() => setIsTrialModalOpen(true)}
-                className={`w-full py-3.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${theme.accentBg}`}
-              >
-                <span>Get Free 1-on-1 InBody Scan at Gym</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
             </div>
           </div>
         </div>

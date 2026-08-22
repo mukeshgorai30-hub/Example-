@@ -37,6 +37,8 @@ export const TrainersSection: React.FC = () => {
             alt="Trainers Atmospheric Background"
             className="w-full h-full object-cover opacity-10 filter blur-xs scale-105"
             referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-neutral-950/90 via-neutral-900/85 to-neutral-950" />
         </div>
@@ -50,7 +52,7 @@ export const TrainersSection: React.FC = () => {
             <span>Master Coaches & Physiologists</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-black tracking-tight uppercase">
-            Meet Your Performance Coaches
+            Meet Our Coaches
           </h2>
           <p className="mt-4 text-base sm:text-lg text-neutral-400">
             Our certified master trainers bring collegiate, professional sports, and clinical experience to accelerate your strength, physique, and movement quality.
@@ -103,6 +105,8 @@ export const TrainersSection: React.FC = () => {
                     alt={trainer.name}
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                     referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-neutral-900 via-transparent to-transparent" />
 
@@ -193,7 +197,7 @@ export const TrainersSection: React.FC = () => {
                   className={`w-full py-3.5 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 min-h-[48px] touch-manipulation active:scale-[0.98] ${theme.accentBg}`}
                 >
                   <Calendar className="w-4 h-4" />
-                  <span>Book Consultation & Assessment</span>
+                  <span>Book Consultation</span>
                 </button>
               </div>
             </div>
